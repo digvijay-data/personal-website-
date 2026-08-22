@@ -139,7 +139,7 @@ const PROJECTS = [
     ],
     github: "https://github.com/digvijay-data/customer-churn-llm",
     demo: null,
-    accent: "emerald",
+    accent: "indigo",
   },
   {
     title: "Amazon Analytics",
@@ -156,7 +156,7 @@ const PROJECTS = [
     ],
     github: "https://github.com/digvijay-data/amazon-nestle-web-scraping",
     demo: "streamlit",
-    accent: "indigo",
+    accent: "cyan",
   },
 ];
 
@@ -235,7 +235,7 @@ const SKILLS = [
   {
     category: "Generative AI & LLMs",
     icon: Sparkles,
-    accent: "emerald",
+    accent: "cyan",
     items: [
       "LangChain",
       "LangGraph",
@@ -251,13 +251,13 @@ const SKILLS = [
   {
     category: "Data Analysis & Visualization",
     icon: LineChart,
-    accent: "cyan",
+    accent: "indigo",
     items: ["Pandas", "NumPy", "Matplotlib", "EDA", "Data Cleaning", "Power BI", "Excel"],
   },
   {
     category: "Deployment & Tools",
     icon: Wrench,
-    accent: "indigo",
+    accent: "cyan",
     items: ["Flask", "FastAPI", "Streamlit", "REST APIs", "React (basics)", "Jupyter", "VS Code"],
   },
 ];
@@ -532,7 +532,7 @@ function Hero() {
   return (
     <section id="hero" className="relative overflow-hidden border-b border-slate-800/60">
       <NeuralBackdrop drift />
-      <div className="relative mx-auto grid max-w-6xl gap-16 px-6 py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-32">
+      <div className="relative mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
         <motion.div variants={heroContainer} initial="hidden" animate="show">
           <motion.div
             variants={heroItem}
@@ -573,9 +573,9 @@ function Hero() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
-              whileHover={{ y: -2, boxShadow: "0 0 24px rgba(34,211,238,0.55)" }}
-              animate={{ boxShadow: ["0 0 0px rgba(34,211,238,0)", "0 0 14px rgba(34,211,238,0.35)", "0 0 0px rgba(34,211,238,0)"] }}
+              className="inline-flex items-center gap-2 rounded-lg bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+              whileHover={{ y: -2, boxShadow: "0 0 24px rgba(139,92,246,0.55)" }}
+              animate={{ boxShadow: ["0 0 0px rgba(139,92,246,0)", "0 0 14px rgba(139,92,246,0.35)", "0 0 0px rgba(139,92,246,0)"] }}
               transition={{ boxShadow: { duration: 2.6, repeat: Infinity, ease: "easeInOut" } }}
             >
               <FileText className="h-4 w-4" />
@@ -638,7 +638,7 @@ function Hero() {
 
 function SectionHeading({ index, eyebrow, title, subtitle }) {
   return (
-    <Reveal className="mb-12 flex items-start gap-4">
+    <Reveal className="mb-10 flex items-start gap-4">
       <span
         className="mt-1 shrink-0 text-2xl font-semibold text-slate-800"
         style={{ fontFamily: FONTS.mono }}
@@ -671,7 +671,7 @@ function About() {
   ];
   return (
     <section id="about" className="border-b border-slate-800/60 bg-[#0b0e17]">
-      <div className="mx-auto max-w-6xl px-6 py-24">
+      <div className="mx-auto max-w-6xl px-6 py-20">
         <SectionHeading index="01" eyebrow="About" title="Background" />
         <div className="grid gap-12 lg:grid-cols-5">
           <Reveal delay={0.05} className="lg:col-span-3">
@@ -805,7 +805,7 @@ function ProjectCard({ project }) {
 function Projects() {
   return (
     <section id="projects" className="border-b border-slate-800/60 bg-[#0b0e17]">
-      <div className="mx-auto max-w-6xl px-6 py-24">
+      <div className="mx-auto max-w-6xl px-6 py-20">
         <SectionHeading
           index="02"
           eyebrow="Selected Work"
@@ -847,7 +847,7 @@ function MockBarChart() {
 function DataAppShowcase() {
   return (
     <section className="border-b border-slate-800/60 bg-gradient-to-b from-slate-950 to-[#12151f]/30">
-      <div className="mx-auto max-w-6xl px-6 py-24">
+      <div className="mx-auto max-w-6xl px-6 py-20">
         <SectionHeading
           index="03"
           eyebrow="Live Data App"
@@ -888,10 +888,10 @@ function DataAppShowcase() {
                   <motion.div
                     key={k.label}
                     className="rounded-xl border border-slate-800 bg-[#0b0e17]/50 p-4"
-                    whileHover={{ y: -3, borderColor: "rgba(52,211,153,0.4)" }}
+                    whileHover={{ y: -3, borderColor: "rgba(34,211,238,0.4)" }}
                     transition={{ duration: 0.2 }}
                   >
-                    <div className="text-xl font-semibold text-emerald-300" style={{ fontFamily: FONTS.display }}>
+                    <div className="text-xl font-semibold text-cyan-300" style={{ fontFamily: FONTS.display }}>
                       {k.value}
                     </div>
                     <div className="mt-1 text-xs text-slate-500">{k.label}</div>
@@ -929,13 +929,13 @@ function DataAppShowcase() {
 function typeMeta(type) {
   if (type === "education") return { icon: GraduationCap, accent: "indigo", label: "Education" };
   if (type === "experience") return { icon: Briefcase, accent: "cyan", label: "Experience" };
-  return { icon: Award, accent: "emerald", label: "Certification" };
+  return { icon: Award, accent: "indigo", label: "Certification" };
 }
 
 function Timeline() {
   return (
     <section id="experience" className="border-b border-slate-800/60 bg-[#0b0e17]">
-      <div className="mx-auto max-w-6xl px-6 py-24">
+      <div className="mx-auto max-w-6xl px-6 py-20">
         <SectionHeading
           index="04"
           eyebrow="Path"
@@ -999,7 +999,7 @@ function Timeline() {
 function Skills() {
   return (
     <section id="skills" className="border-b border-slate-800/60 bg-[#0b0e17]">
-      <div className="mx-auto max-w-6xl px-6 py-24">
+      <div className="mx-auto max-w-6xl px-6 py-20">
         <SectionHeading index="05" eyebrow="Toolbox" title="Skills Matrix" />
         <div className="grid gap-5 md:grid-cols-2">
           {SKILLS.map((group, gi) => {
@@ -1056,7 +1056,7 @@ function Contact() {
   return (
     <section id="contact" className="relative overflow-hidden bg-[#0b0e17]">
       <NeuralBackdrop />
-      <Reveal className="relative mx-auto max-w-6xl px-6 py-28 text-center">
+      <Reveal className="relative mx-auto max-w-6xl px-6 py-24 text-center">
         <div className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-violet-400" style={{ fontFamily: FONTS.mono }}>
           06 — Get in touch
         </div>
@@ -1071,8 +1071,8 @@ function Contact() {
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <motion.a
             href={`mailto:${PROFILE.email}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950"
-            whileHover={{ y: -2, boxShadow: "0 0 28px rgba(34,211,238,0.5)" }}
+            className="inline-flex items-center gap-2 rounded-lg bg-violet-500 px-6 py-3 text-sm font-semibold text-white"
+            whileHover={{ y: -2, boxShadow: "0 0 28px rgba(139,92,246,0.5)" }}
           >
             <Mail className="h-4 w-4" />
             {PROFILE.email}
