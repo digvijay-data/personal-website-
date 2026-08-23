@@ -692,9 +692,9 @@ function About() {
           </Reveal>
           <div className="grid grid-cols-2 gap-4 lg:col-span-2">
             {stats.map((s, i) => (
-              <Reveal key={s.label} delay={0.08 + i * 0.06}>
+              <Reveal key={s.label} delay={0.08 + i * 0.06} className="h-full">
                 <motion.div
-                  className="rounded-xl border border-slate-800 bg-[#12151f]/40 p-5"
+                  className="h-full rounded-xl border border-slate-800 bg-[#12151f]/40 p-5"
                   whileHover={{ y: -3, borderColor: "rgba(100,116,139,0.8)" }}
                   transition={{ duration: 0.2 }}
                 >
@@ -722,7 +722,7 @@ function ProjectCard({ project }) {
 
   return (
     <motion.div
-      className={`group relative flex flex-col rounded-2xl border ${a.border} ${a.borderHover} ${a.glow} bg-[#12151f]/40 p-6`}
+      className={`group relative flex h-full flex-col rounded-2xl border ${a.border} ${a.borderHover} ${a.glow} bg-[#12151f]/40 p-6`}
       whileHover={{ scale: 1.015, y: -4 }}
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
     >
@@ -817,7 +817,7 @@ function Projects() {
         />
         <div className="grid gap-6 md:grid-cols-2">
           {PROJECTS.map((p, i) => (
-            <Reveal key={p.title} delay={(i % 2) * 0.08}>
+            <Reveal key={p.title} delay={(i % 2) * 0.08} className="h-full">
               <ProjectCard project={p} />
             </Reveal>
           ))}
@@ -833,35 +833,12 @@ function Projects() {
 
 const STREAMLIT_URL = "https://amazon-nestle-web-scraping-nzstvig3b3ejvisbfjmx38.streamlit.app/";
 
-function LiveDashboardFrame() {
-  const [loaded, setLoaded] = useState(false);
-  return (
-    <div className="relative h-[520px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#0b0e17]">
-      {!loaded && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-500">
-          <motion.div
-            className="h-6 w-6 rounded-full border-2 border-slate-700 border-t-cyan-400"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
-          />
-          <span className="text-xs" style={{ fontFamily: FONTS.mono }}>
-            loading live app…
-          </span>
-        </div>
-      )}
-      <iframe
-        src={`${STREAMLIT_URL}?embed=true`}
-        title="Amazon Analytics Dashboard — live Streamlit app"
-        className="h-full w-full"
-        style={{ opacity: loaded ? 1 : 0, transition: "opacity 0.4s ease" }}
-        loading="lazy"
-        onLoad={() => setLoaded(true)}
-      />
-    </div>
-  );
-}
-
 function DataAppShowcase() {
+  const kpis = [
+    { label: "Listings scraped", value: "238" },
+    { label: "Avg. rating", value: "4.2 ★" },
+    { label: "Categories tracked", value: "12" },
+  ];
   return (
     <section className="border-b border-slate-800/60 bg-gradient-to-b from-slate-950 to-[#12151f]/30">
       <div className="mx-auto max-w-6xl px-6 py-20">
@@ -890,34 +867,57 @@ function DataAppShowcase() {
               </span>
             </div>
 
-            <div className="p-4">
-              <LiveDashboardFrame />
+            <div className="grid gap-6 p-6 lg:grid-cols-3">
+              <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-violet-500/20 bg-gradient-to-br from-violet-500/10 to-cyan-500/5 p-8 text-center lg:col-span-2">
+                <span className="rounded-lg bg-violet-500/10 p-3">
+                  <LineChart className="h-6 w-6 text-violet-300" />
+                </span>
+                <p className="max-w-sm text-sm leading-relaxed text-slate-400">
+                  This dashboard runs as a live Streamlit app on its own server — open it directly
+                  for the full interactive experience with real-time filtering and charts.
+                </p>
+                <motion.a
+                  href={STREAMLIT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white"
+                  whileHover={{ y: -2, boxShadow: "0 0 24px rgba(139,92,246,0.5)" }}
+                >
+                  Launch Live Dashboard
+                  <ArrowUpRight className="h-4 w-4" />
+                </motion.a>
+              </div>
+
+              <div className="flex flex-col gap-4">
+                {kpis.map((k) => (
+                  <motion.div
+                    key={k.label}
+                    className="rounded-xl border border-slate-800 bg-[#0b0e17]/50 p-4"
+                    whileHover={{ y: -3, borderColor: "rgba(34,211,238,0.4)" }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="text-xl font-semibold text-cyan-300" style={{ fontFamily: FONTS.display }}>
+                      {k.value}
+                    </div>
+                    <div className="mt-1 text-xs text-slate-500">{k.label}</div>
+                  </motion.div>
+                ))}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-6 py-4">
               <p className="text-xs text-slate-500">
-                Live, embedded Streamlit app — interact with it directly above.
+                Hosted on Streamlit Community Cloud — first load may take a few seconds to wake up.
               </p>
-              <div className="flex items-center gap-3">
-                <a
-                  href="https://github.com/digvijay-data/amazon-nestle-web-scraping"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500"
-                >
-                  <Github className="h-3.5 w-3.5" />
-                  View source
-                </a>
-                <a
-                  href={STREAMLIT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5"
-                >
-                  Open full dashboard
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
+              <a
+                href="https://github.com/digvijay-data/amazon-nestle-web-scraping"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500"
+              >
+                <Github className="h-3.5 w-3.5" />
+                View source
+              </a>
             </div>
           </div>
         </Reveal>
@@ -1010,8 +1010,8 @@ function Skills() {
             const a = ACCENTS[group.accent];
             const Icon = group.icon;
             return (
-              <Reveal key={group.category} delay={(gi % 2) * 0.08}>
-                <div className={`rounded-2xl border ${a.border} bg-[#12151f]/30 p-6 transition-colors hover:bg-[#12151f]/50`}>
+              <Reveal key={group.category} delay={(gi % 2) * 0.08} className="h-full">
+                <div className={`flex h-full flex-col rounded-2xl border ${a.border} bg-[#12151f]/30 p-6 transition-colors hover:bg-[#12151f]/50`}>
                   <div className="mb-4 flex items-center gap-2.5">
                     <span className={`rounded-lg ${a.bgSoft} p-2`}>
                       <Icon className={`h-4 w-4 ${a.text}`} />
