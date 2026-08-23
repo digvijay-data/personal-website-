@@ -87,7 +87,7 @@ const PROFILE = {
     "Recent B.Tech graduate who builds end-to-end ML and GenAI systems — from agentic pipelines to production-ready RAG assistants. Focused on turning messy data into deployed, decision-ready tools.",
 };
 
-const NAV = ["About", "Projects", "Experience", "Skills", "Contact"];
+const NAV = ["About", "Projects", "Experience", "Skills"];
 
 const PROJECTS = [
   {
@@ -451,6 +451,9 @@ function NavBar() {
                 {item}
               </button>
             ))}
+            <a href={`mailto:${PROFILE.email}`} className="text-left text-sm text-cyan-300">
+              Contact
+            </a>
           </div>
         </div>
       )}
@@ -828,18 +831,32 @@ function Projects() {
 /*  DATA APP SHOWCASE                                                   */
 /* ------------------------------------------------------------------ */
 
-function MockBarChart() {
-  const bars = [62, 88, 45, 70, 95, 38, 55, 80, 42, 66];
+const STREAMLIT_URL = "https://amazon-nestle-web-scraping-nzstvig3b3ejvisbfjmx38.streamlit.app/";
+
+function LiveDashboardFrame() {
+  const [loaded, setLoaded] = useState(false);
   return (
-    <div className="flex h-40 items-end gap-2">
-      {bars.map((h, i) => (
-        <div key={i} className="flex-1">
-          <div
-            className="rounded-t-sm bg-gradient-to-t from-violet-500/70 to-cyan-400/70 transition-all duration-700"
-            style={{ height: `${h}%` }}
+    <div className="relative h-[520px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#0b0e17]">
+      {!loaded && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-500">
+          <motion.div
+            className="h-6 w-6 rounded-full border-2 border-slate-700 border-t-cyan-400"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
           />
+          <span className="text-xs" style={{ fontFamily: FONTS.mono }}>
+            loading live app…
+          </span>
         </div>
-      ))}
+      )}
+      <iframe
+        src={`${STREAMLIT_URL}?embed=true`}
+        title="Amazon Analytics Dashboard — live Streamlit app"
+        className="h-full w-full"
+        style={{ opacity: loaded ? 1 : 0, transition: "opacity 0.4s ease" }}
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+      />
     </div>
   );
 }
@@ -861,59 +878,46 @@ function DataAppShowcase() {
               <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-              <span className="ml-3 text-[11px] text-slate-500" style={{ fontFamily: FONTS.mono }}>
-                localhost:8501 — amazon-analytics-dashboard
+              <span className="ml-3 truncate text-[11px] text-slate-500" style={{ fontFamily: FONTS.mono }}>
+                amazon-nestle-web-scraping.streamlit.app
+              </span>
+              <span className="ml-auto flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-300" style={{ fontFamily: FONTS.mono }}>
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                </span>
+                live
               </span>
             </div>
 
-            <div className="grid gap-6 p-6 lg:grid-cols-3">
-              <div className="rounded-xl border border-slate-800 bg-[#0b0e17]/50 p-5 lg:col-span-2">
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="text-xs text-slate-500" style={{ fontFamily: FONTS.mono }}>
-                    price_distribution_by_category
-                  </span>
-                  <span className="rounded-full bg-cyan-500/10 px-2 py-0.5 text-[10px] text-cyan-300" style={{ fontFamily: FONTS.mono }}>
-                    preview
-                  </span>
-                </div>
-                <MockBarChart />
-              </div>
-
-              <div className="flex flex-col gap-4">
-                {[
-                  { label: "Listings scraped", value: "238" },
-                  { label: "Avg. rating", value: "4.2 ★" },
-                  { label: "Categories tracked", value: "12" },
-                ].map((k) => (
-                  <motion.div
-                    key={k.label}
-                    className="rounded-xl border border-slate-800 bg-[#0b0e17]/50 p-4"
-                    whileHover={{ y: -3, borderColor: "rgba(34,211,238,0.4)" }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="text-xl font-semibold text-cyan-300" style={{ fontFamily: FONTS.display }}>
-                      {k.value}
-                    </div>
-                    <div className="mt-1 text-xs text-slate-500">{k.label}</div>
-                  </motion.div>
-                ))}
-              </div>
+            <div className="p-4">
+              <LiveDashboardFrame />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-6 py-4">
               <p className="text-xs text-slate-500">
-                Static preview — open the repo for the full interactive Streamlit app and source.
+                Live, embedded Streamlit app — interact with it directly above.
               </p>
-              <a
-                href="https://github.com/digvijay-data/amazon-nestle-web-scraping"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500"
-              >
-                <Github className="h-3.5 w-3.5" />
-                View source
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
+              <div className="flex items-center gap-3">
+                <a
+                  href="https://github.com/digvijay-data/amazon-nestle-web-scraping"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  View source
+                </a>
+                <a
+                  href={STREAMLIT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5"
+                >
+                  Open full dashboard
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
           </div>
         </Reveal>
