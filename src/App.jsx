@@ -382,6 +382,20 @@ function NeuralBackdrop({ drift = false }) {
 }
 
 /* ------------------------------------------------------------------ */
+/*  AURORA — soft colored ambient glow blobs, used behind section content */
+/* ------------------------------------------------------------------ */
+
+function Aurora({ className = "" }) {
+  return (
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+      <div className="absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-violet-600/25 blur-[110px]" />
+      <div className="absolute -right-24 top-10 h-[380px] w-[380px] rounded-full bg-cyan-500/20 blur-[110px]" />
+      <div className="absolute bottom-0 left-1/3 h-[300px] w-[300px] rounded-full bg-fuchsia-500/10 blur-[100px]" />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /*  NAV                                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -534,6 +548,7 @@ const heroItem = {
 function Hero() {
   return (
     <section id="hero" className="relative overflow-hidden border-b border-slate-800/60">
+      <Aurora />
       <NeuralBackdrop drift />
       <div className="relative mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
         <motion.div variants={heroContainer} initial="hidden" animate="show">
@@ -576,7 +591,7 @@ function Hero() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
               whileHover={{ y: -2, boxShadow: "0 0 24px rgba(139,92,246,0.55)" }}
               animate={{ boxShadow: ["0 0 0px rgba(139,92,246,0)", "0 0 14px rgba(139,92,246,0.35)", "0 0 0px rgba(139,92,246,0)"] }}
               transition={{ boxShadow: { duration: 2.6, repeat: Infinity, ease: "easeInOut" } }}
@@ -674,8 +689,9 @@ function About() {
     { label: "Core stack", value: "Python · SQL · LangChain" },
   ];
   return (
-    <section id="about" className="border-b border-slate-800/60 bg-[#0b0e17]">
-      <div className="mx-auto max-w-6xl px-6 py-20">
+    <section id="about" className="relative overflow-hidden border-b border-slate-800/60 bg-[#0b0e17]">
+      <Aurora className="opacity-40" />
+      <div className="relative mx-auto max-w-6xl px-6 py-20">
         <SectionHeading index="01" eyebrow="About" title="Background" />
         <div className="grid gap-12 lg:grid-cols-5">
           <Reveal delay={0.05} className="lg:col-span-3">
@@ -808,8 +824,9 @@ function ProjectCard({ project }) {
 
 function Projects() {
   return (
-    <section id="projects" className="border-b border-slate-800/60 bg-[#0b0e17]">
-      <div className="mx-auto max-w-6xl px-6 py-20">
+    <section id="projects" className="relative overflow-hidden border-b border-slate-800/60 bg-[#0b0e17]">
+      <Aurora className="opacity-25" />
+      <div className="relative mx-auto max-w-6xl px-6 py-20">
         <SectionHeading
           index="02"
           eyebrow="Selected Work"
@@ -881,7 +898,7 @@ function DataAppShowcase() {
                   href={STREAMLIT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white"
+                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white"
                   whileHover={{ y: -2, boxShadow: "0 0 24px rgba(139,92,246,0.5)" }}
                 >
                   Launch Live Dashboard
@@ -1003,8 +1020,9 @@ function Timeline() {
 
 function Skills() {
   return (
-    <section id="skills" className="border-b border-slate-800/60 bg-[#0b0e17]">
-      <div className="mx-auto max-w-6xl px-6 py-20">
+    <section id="skills" className="relative overflow-hidden border-b border-slate-800/60 bg-[#0b0e17]">
+      <Aurora className="opacity-25" />
+      <div className="relative mx-auto max-w-6xl px-6 py-20">
         <SectionHeading index="05" eyebrow="Toolbox" title="Skills Matrix" />
         <div className="grid gap-5 md:grid-cols-2">
           {SKILLS.map((group, gi) => {
@@ -1060,6 +1078,7 @@ function Skills() {
 function Contact() {
   return (
     <section id="contact" className="relative overflow-hidden bg-[#0b0e17]">
+      <Aurora className="opacity-50" />
       <NeuralBackdrop />
       <Reveal className="relative mx-auto max-w-6xl px-6 py-24 text-center">
         <div className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-violet-400" style={{ fontFamily: FONTS.mono }}>
@@ -1076,7 +1095,7 @@ function Contact() {
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <motion.a
             href={`mailto:${PROFILE.email}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-violet-500 px-6 py-3 text-sm font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-500 px-6 py-3 text-sm font-semibold text-white"
             whileHover={{ y: -2, boxShadow: "0 0 28px rgba(139,92,246,0.5)" }}
           >
             <Mail className="h-4 w-4" />
@@ -1101,7 +1120,7 @@ function Contact() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
           <span>
             © {new Date().getFullYear()} {PROFILE.name}. Built with React &amp; Tailwind.{" "}
-            <span className="opacity-40">(build v3)</span>
+            <span className="opacity-40">(build v4)</span>
           </span>
           <span style={{ fontFamily: FONTS.mono }}>{PROFILE.location}</span>
         </div>
