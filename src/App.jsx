@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import {
   Github,
   Linkedin,
@@ -550,12 +550,12 @@ function Hero() {
               />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            open to remote Data Science / ML internships
+            open to remote Data Science / ML fresher roles
           </motion.div>
 
           <motion.h1
             variants={heroItem}
-            className="max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight text-slate-50 sm:text-5xl lg:text-[3.4rem]"
+            className="max-w-xl bg-gradient-to-br from-white via-white to-violet-200 bg-clip-text text-4xl font-semibold leading-[1.08] tracking-tight text-transparent sm:text-5xl lg:text-[3.4rem]"
             style={{ fontFamily: FONTS.display }}
           >
             {PROFILE.name}
@@ -649,7 +649,8 @@ function SectionHeading({ index, eyebrow, title, subtitle }) {
         {index}
       </span>
       <div>
-        <div className="mb-1.5 text-xs font-medium uppercase tracking-[0.18em] text-violet-400" style={{ fontFamily: FONTS.mono }}>
+        <div className="mb-1.5 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-violet-400" style={{ fontFamily: FONTS.mono }}>
+          <span className="h-px w-5 bg-gradient-to-r from-violet-400 to-cyan-400" />
           {eyebrow}
         </div>
         <h2 className="text-3xl font-semibold tracking-tight text-slate-50 sm:text-4xl" style={{ fontFamily: FONTS.display }}>
@@ -694,7 +695,7 @@ function About() {
             {stats.map((s, i) => (
               <Reveal key={s.label} delay={0.08 + i * 0.06} className="h-full">
                 <motion.div
-                  className="h-full rounded-xl border border-slate-800 bg-[#12151f]/40 p-5"
+                  className="h-full rounded-xl border border-slate-800 bg-[#12151f]/40 p-5 backdrop-blur-sm"
                   whileHover={{ y: -3, borderColor: "rgba(100,116,139,0.8)" }}
                   transition={{ duration: 0.2 }}
                 >
@@ -722,7 +723,7 @@ function ProjectCard({ project }) {
 
   return (
     <motion.div
-      className={`group relative flex h-full flex-col rounded-2xl border ${a.border} ${a.borderHover} ${a.glow} bg-[#12151f]/40 p-6`}
+      className={`group relative flex h-full flex-col rounded-2xl border ${a.border} ${a.borderHover} ${a.glow} bg-[#12151f]/40 p-6 backdrop-blur-sm`}
       whileHover={{ scale: 1.015, y: -4 }}
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
     >
@@ -1010,8 +1011,8 @@ function Skills() {
             const a = ACCENTS[group.accent];
             const Icon = group.icon;
             return (
-              <Reveal key={group.category} delay={(gi % 2) * 0.08} className="h-full">
-                <div className={`flex h-full flex-col rounded-2xl border ${a.border} bg-[#12151f]/30 p-6 transition-colors hover:bg-[#12151f]/50`}>
+              <Reveal key={group.category} delay={(gi % 2) * 0.08} className="h-full self-stretch">
+                <div className={`flex h-full flex-col rounded-2xl border ${a.border} bg-[#12151f]/30 p-6 backdrop-blur-sm transition-colors hover:bg-[#12151f]/50`}>
                   <div className="mb-4 flex items-center gap-2.5">
                     <span className={`rounded-lg ${a.bgSoft} p-2`}>
                       <Icon className={`h-4 w-4 ${a.text}`} />
@@ -1068,7 +1069,7 @@ function Contact() {
           Let's build something with data.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-400">
-          Open to remote Data Science, Machine Learning, and AI internship roles. Reach out —
+          Open to remote Data Science, Machine Learning, and AI fresher roles. Reach out —
           I usually reply within a day.
         </p>
 
@@ -1099,7 +1100,8 @@ function Contact() {
       <footer className="relative border-t border-slate-800/70 px-6 py-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
           <span>
-            © {new Date().getFullYear()} {PROFILE.name}. Built with React &amp; Tailwind.
+            © {new Date().getFullYear()} {PROFILE.name}. Built with React &amp; Tailwind.{" "}
+            <span className="opacity-40">(build v3)</span>
           </span>
           <span style={{ fontFamily: FONTS.mono }}>{PROFILE.location}</span>
         </div>
@@ -1112,10 +1114,22 @@ function Contact() {
 /*  ROOT                                                                */
 /* ------------------------------------------------------------------ */
 
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
+  return (
+    <motion.div
+      className="fixed left-0 right-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-violet-400 via-violet-300 to-cyan-400"
+      style={{ scaleX }}
+    />
+  );
+}
+
 export default function Portfolio() {
   return (
     <div className="min-h-screen bg-[#0b0e17] text-slate-200 antialiased" style={{ fontFamily: FONTS.body }}>
       <FontLoader />
+      <ScrollProgress />
       <NavBar />
       <Hero />
       <About />
