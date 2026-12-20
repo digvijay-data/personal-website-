@@ -1,6 +1,16 @@
 # Digvijay Singh Chauhan — Portfolio
 
-A single-page data science portfolio built with React, Vite, Tailwind CSS, and lucide-react.
+Freelance data science portfolio: 14 end-to-end projects (food-tech ML, NLP & LLM apps, fraud and churn models, dashboards), each with screenshots, key metrics and links. Built with React, Vite, Tailwind CSS, Framer Motion and lucide-react.
+
+![Portfolio hero](public/og.png)
+
+## Editing content
+
+All text lives in [`src/data.js`](src/data.js): profile, projects, services, experience and skills.
+
+- **Add a live demo:** paste the Streamlit URL into a project's `demo` field. A "Live demo" button and a "Live" badge then appear automatically.
+- **Screenshots:** each project has `public/projects/<slug>/cover.webp` (card image) and numbered gallery images listed in `images`.
+- **Deep links:** `/#project/<slug>` opens a project directly, e.g. `/#project/food-waste-advisor`.
 
 ## Run locally
 

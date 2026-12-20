@@ -1,15 +1,13 @@
-import React, { useState, useEffect } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import {
   Github,
   Linkedin,
   Mail,
   FileText,
   ExternalLink,
-  ChevronRight,
   Menu,
   X,
-  Terminal,
   Database,
   BrainCircuit,
   LineChart,
@@ -20,384 +18,100 @@ import {
   MapPin,
   Phone,
   ArrowUpRight,
+  ArrowRight,
   Sparkles,
+  Leaf,
+  Target,
+  ChevronLeft,
+  ChevronRight,
+  FlaskConical,
+  CheckCircle2,
+  Info,
 } from "lucide-react";
+import { PROFILE, PROJECTS, CATEGORIES, SERVICES, PROCESS, TIMELINE, SKILLS } from "./data.js";
 
 /* ------------------------------------------------------------------ */
-/*  FONTS — Space Grotesk (display) / Inter (body) / JetBrains Mono    */
+/*  Helpers                                                             */
 /* ------------------------------------------------------------------ */
 
-const FONTS = {
-  display: "'Space Grotesk', 'Inter', sans-serif",
-  body: "'Inter', sans-serif",
-  mono: "'JetBrains Mono', ui-monospace, monospace",
+const ICONS = {
+  leaf: Leaf,
+  sparkles: Sparkles,
+  brain: BrainCircuit,
+  chart: LineChart,
+  database: Database,
+  wrench: Wrench,
+  target: Target,
 };
 
-function FontLoader() {
-  return (
-    <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-      html { scroll-behavior: smooth; }
-      ::selection { background: rgba(56,189,248,0.28); }
-      @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
-      .caret { animation: blink 1s step-end infinite; }
-      @keyframes rise {
-        from { opacity: 0; transform: translateY(14px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      .rise { animation: rise 0.7s cubic-bezier(0.16,1,0.3,1) both; }
-      @media (prefers-reduced-motion: reduce) {
-        .caret, .rise { animation: none !important; }
-      }
-    `}</style>
-  );
-}
+const CAT_STYLE = {
+  food: { label: "Food Tech", text: "text-emerald-300", bg: "bg-emerald-400/10", ring: "ring-emerald-400/30", dot: "bg-emerald-400" },
+  nlp: { label: "NLP & LLM", text: "text-violet-300", bg: "bg-violet-400/10", ring: "ring-violet-400/30", dot: "bg-violet-400" },
+  ml: { label: "ML & Risk", text: "text-amber-300", bg: "bg-amber-400/10", ring: "ring-amber-400/30", dot: "bg-amber-400" },
+  analytics: { label: "Analytics", text: "text-sky-300", bg: "bg-sky-400/10", ring: "ring-sky-400/30", dot: "bg-sky-400" },
+};
 
-/* ------------------------------------------------------------------ */
-/*  SCROLL-REVEAL WRAPPER — fade + slide up when a section enters view */
-/* ------------------------------------------------------------------ */
+const img = (p, name) => `/projects/${p.slug}/${name}.webp`;
+const cover = (p) => `/projects/${p.slug}/cover.webp`;
+const bySlug = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));
 
-function Reveal({ children, delay = 0, y = 24, className = "" }) {
+const EASE = [0.16, 1, 0.3, 1];
+
+function Reveal({ children, delay = 0, y = 22, className = "" }) {
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.6, delay, ease: EASE }}
     >
       {children}
     </motion.div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  DATA — extracted from resume                                       */
-/* ------------------------------------------------------------------ */
-
-const PROFILE = {
-  name: "Digvijay Singh Chauhan",
-  role: "Data Scientist · Machine Learning Engineer · Generative AI",
-  location: "Aligarh, Uttar Pradesh, India",
-  phone: "+91 6396121602",
-  email: "digvijaychauhan219@gmail.com",
-  github: "https://github.com/digvijay-data",
-  linkedin: "https://linkedin.com/in/digvijaychauhan219",
-  pitch:
-    "Recent B.Tech graduate who builds end-to-end ML and GenAI systems — from agentic pipelines to production-ready RAG assistants. Focused on turning messy data into deployed, decision-ready tools.",
-};
-
-const NAV = ["About", "Projects", "Experience", "Skills"];
-
-const PROJECTS = [
-  {
-    title: "AIVOA",
-    subtitle: "AI-Powered Complaint Management System",
-    stack: ["React", "FastAPI", "LangGraph", "Groq", "PostgreSQL"],
-    problem:
-      "Manual complaint triage is slow and inconsistent — no structured extraction, no risk scoring, no automated routing.",
-    method:
-      "Built an end-to-end agentic pipeline (React → FastAPI → LangGraph → Groq → PostgreSQL) running a 3-stage workflow: complaint extraction, risk assessment, and structured JSON generation.",
-    metrics: [
-      { label: "Form population", value: "100%" },
-      { label: "Fields extracted", value: "10+" },
-      { label: "API endpoints", value: "4" },
-    ],
-    github: "https://github.com/digvijay-data/aivoa-complaint-system",
-    demo: null,
-    accent: "indigo",
-  },
-  {
-    title: "Churn Predictor",
-    subtitle: "End-to-End ML Web Application",
-    stack: ["Scikit-learn", "Flask", "Pandas", "ColumnTransformer"],
-    problem:
-      "Telecom providers need to flag at-risk customers early, using messy, mixed categorical/numeric account data.",
-    method:
-      "Built a full pipeline on 7,043 customer records (19 features) using Scikit-learn Pipelines, One-Hot Encoding, and StandardScaler; benchmarked 7 classifiers and tuned Logistic Regression.",
-    metrics: [
-      { label: "Accuracy", value: "82.11%" },
-      { label: "Records", value: "7,043" },
-      { label: "Models tested", value: "7" },
-    ],
-    github: "https://github.com/digvijay-data/customer-churn-prediction",
-    demo: null,
-    accent: "cyan",
-  },
-  {
-    title: "Churn AI Assistant",
-    subtitle: "Retrieval-Augmented Generation + LLM",
-    stack: ["LangChain", "FAISS", "Llama 3.3", "Groq API", "Flask"],
-    problem:
-      "Stakeholders need to ask natural-language questions about churn drivers without digging through dashboards or notebooks.",
-    method:
-      "Implemented a full RAG workflow — document chunking, Hugging Face embeddings, FAISS retrieval, and prompt engineering — served through Llama 3.3 70B via Groq for hallucination-reduced answers.",
-    metrics: [
-      { label: "Vector store", value: "FAISS" },
-      { label: "LLM", value: "Llama 3.3" },
-      { label: "Interface", value: "Flask" },
-    ],
-    github: "https://github.com/digvijay-data/customer-churn-llm",
-    demo: null,
-    accent: "indigo",
-  },
-  {
-    title: "Amazon Analytics",
-    subtitle: "Scraping & Interactive Dashboard",
-    stack: ["Requests", "BeautifulSoup", "Pandas", "Streamlit"],
-    problem:
-      "Tracking competitor pricing and product trends on Amazon requires repeatable, structured data collection.",
-    method:
-      "Automated scraping of product listings with Requests + BeautifulSoup, cleaned and explored the data, then shipped an interactive Streamlit dashboard with KPIs, search, and filtering.",
-    metrics: [
-      { label: "Listings", value: "238" },
-      { label: "Dashboard", value: "Streamlit" },
-      { label: "Pipeline", value: "3-stage" },
-    ],
-    github: "https://github.com/digvijay-data/amazon-nestle-web-scraping",
-    demo: "streamlit",
-    accent: "cyan",
-  },
-];
-
-const TIMELINE = [
-  {
-    type: "education",
-    title: "B.Tech, Food Technology",
-    org: "Zakir Husain College of Engineering & Technology, AMU",
-    duration: "Sep 2022 – Jun 2026",
-    points: [
-      "CGPA 7.26/10",
-      "Coursework: Machine Learning, Statistics, Data Analysis (via IBM certification)",
-      "4 deployed end-to-end ML/GenAI projects alongside coursework",
-    ],
-  },
-  {
-    type: "experience",
-    title: "Tata GenAI-Powered Data Analytics Job Simulation",
-    org: "Tata iQ (Forage)",
-    duration: "2026",
-    points: [
-      "Performed EDA using GenAI tools to assess data quality and identify customer risk indicators for the Financial Services team",
-      "Designed a predictive modeling framework for customer delinquency risk",
-      "Proposed an AI-driven collections strategy incorporating ethical AI principles and automation",
-    ],
-  },
-  {
-    type: "experience",
-    title: "BCG X Data Science Job Simulation",
-    org: "BCG X (Forage)",
-    duration: "2026",
-    points: [
-      "Built a Random Forest classifier for customer churn prediction at a major utility company",
-      "Ran EDA and feature engineering to surface churn drivers",
-      "Delivered an executive summary with actionable business recommendations",
-    ],
-  },
-  {
-    type: "certification",
-    title: "IBM Machine Learning Professional Certificate",
-    org: "Coursera",
-    duration: "2026",
-    points: [],
-  },
-  {
-    type: "certification",
-    title: "Python for Data Science, AI & Development",
-    org: "IBM · Coursera",
-    duration: "2026",
-    points: [],
-  },
-];
-
-const SKILLS = [
-  {
-    category: "Languages & Databases",
-    icon: Database,
-    accent: "cyan",
-    items: ["Python", "SQL", "PostgreSQL", "SQLite", "MySQL", "SQLAlchemy", "Git", "GitHub"],
-  },
-  {
-    category: "Machine Learning",
-    icon: BrainCircuit,
-    accent: "indigo",
-    items: [
-      "Scikit-learn",
-      "Logistic Regression",
-      "Classification",
-      "Feature Engineering",
-      "Model Evaluation",
-      "ML Pipelines",
-      "Hyperparameter Tuning",
-      "Cross-Validation",
-    ],
-  },
-  {
-    category: "Generative AI & LLMs",
-    icon: Sparkles,
-    accent: "cyan",
-    items: [
-      "LangChain",
-      "LangGraph",
-      "RAG",
-      "FAISS",
-      "HF Embeddings",
-      "Llama 3.3",
-      "Prompt Engineering",
-      "Agentic AI",
-      "Groq API",
-    ],
-  },
-  {
-    category: "Data Analysis & Visualization",
-    icon: LineChart,
-    accent: "indigo",
-    items: ["Pandas", "NumPy", "Matplotlib", "EDA", "Data Cleaning", "Power BI", "Excel"],
-  },
-  {
-    category: "Deployment & Tools",
-    icon: Wrench,
-    accent: "cyan",
-    items: ["Flask", "FastAPI", "Streamlit", "REST APIs", "React (basics)", "Jupyter", "VS Code"],
-  },
-];
-
-/* ------------------------------------------------------------------ */
-/*  ACCENT MAP                                                          */
-/* ------------------------------------------------------------------ */
-
-const ACCENTS = {
-  indigo: {
-    text: "text-violet-400",
-    bgSoft: "bg-violet-500/10",
-    border: "border-violet-500/25",
-    borderHover: "hover:border-violet-400/50",
-    glow: "hover:shadow-[0_0_0_1px_rgba(99,102,241,0.15),0_20px_40px_-20px_rgba(99,102,241,0.35)]",
-    dot: "bg-violet-400",
-    grad: "from-violet-500 to-violet-300",
-  },
-  cyan: {
-    text: "text-cyan-400",
-    bgSoft: "bg-cyan-500/10",
-    border: "border-cyan-500/25",
-    borderHover: "hover:border-cyan-400/50",
-    glow: "hover:shadow-[0_0_0_1px_rgba(34,211,238,0.15),0_20px_40px_-20px_rgba(34,211,238,0.35)]",
-    dot: "bg-cyan-400",
-    grad: "from-cyan-500 to-cyan-300",
-  },
-  emerald: {
-    text: "text-emerald-400",
-    bgSoft: "bg-emerald-500/10",
-    border: "border-emerald-500/25",
-    borderHover: "hover:border-emerald-400/50",
-    glow: "hover:shadow-[0_0_0_1px_rgba(52,211,153,0.15),0_20px_40px_-20px_rgba(52,211,153,0.35)]",
-    dot: "bg-emerald-400",
-    grad: "from-emerald-500 to-emerald-300",
-  },
-};
-
-/* ------------------------------------------------------------------ */
-/*  BACKDROP — restrained node lattice, not a light show                */
-/* ------------------------------------------------------------------ */
-
-function NeuralBackdrop({ drift = false }) {
-  // Small fixed set of particles that drift slowly — cheap (transform-only,
-  // GPU composited) so it stays smooth on mobile.
-  const particles = Array.from({ length: drift ? 14 : 0 }).map((_, i) => ({
-    id: i,
-    cx: (i * 83) % 100,
-    cy: (i * 151) % 100,
-    r: (i % 3) + 1.5,
-    color: ["#22d3ee", "#a78bfa", "#34d399"][i % 3],
-    dur: 14 + (i % 5) * 3,
-    dx: (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 6),
-  }));
-
+function SectionHeading({ eyebrow, title, subtitle, center = false }) {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <svg
-        className="absolute inset-0 h-full w-full opacity-[0.22]"
-        viewBox="0 0 1200 700"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <defs>
-          <radialGradient id="fade" cx="62%" cy="28%" r="60%">
-            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.14" />
-            <stop offset="55%" stopColor="#8b5cf6" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="1200" height="700" fill="url(#fade)" />
-        {Array.from({ length: 18 }).map((_, i) => {
-          const x1 = (i * 173) % 1200;
-          const y1 = (i * 251) % 700;
-          const x2 = ((i + 5) * 137) % 1200;
-          const y2 = ((i + 3) * 191) % 700;
-          return (
-            <line key={`l-${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#334155" strokeWidth="1" opacity="0.5" />
-          );
-        })}
-        {Array.from({ length: 22 }).map((_, i) => {
-          const cx = (i * 113) % 1200;
-          const cy = (i * 197) % 700;
-          const colors = ["#22d3ee", "#a78bfa", "#34d399"];
-          return <circle key={`n-${i}`} cx={cx} cy={cy} r={(i % 3) + 1.2} fill={colors[i % 3]} opacity="0.6" />;
-        })}
-      </svg>
-      <svg className="absolute inset-0 h-full w-full opacity-[0.05]">
-        <defs>
-          <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
-            <motion.path
-              d="M 42 0 L 0 0 0 42"
-              fill="none"
-              stroke="#94a3b8"
-              strokeWidth="1"
-              animate={drift ? { opacity: [0.5, 0.9, 0.5] } : {}}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#grid)" />
-      </svg>
+    <Reveal className={`mb-12 ${center ? "text-center" : ""}`}>
+      <div className={`mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-emerald-300 ${center ? "justify-center" : ""}`}>
+        <span className="h-px w-6 bg-emerald-300/60" />
+        {eyebrow}
+      </div>
+      <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">{title}</h2>
+      {subtitle && (
+        <p className={`mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-400 ${center ? "mx-auto" : ""}`}>{subtitle}</p>
+      )}
+    </Reveal>
+  );
+}
 
-      {/* drifting particles — hero-only accent, subtle and slow */}
-      {particles.map((p) => (
-        <motion.span
-          key={p.id}
-          className="absolute rounded-full blur-[1px]"
-          style={{
-            left: `${p.cx}%`,
-            top: `${p.cy}%`,
-            width: p.r * 3,
-            height: p.r * 3,
-            backgroundColor: p.color,
-            opacity: 0.35,
-          }}
-          animate={{ x: [0, p.dx, 0], y: [0, -p.dx * 0.6, 0] }}
-          transition={{ duration: p.dur, repeat: Infinity, ease: "easeInOut" }}
-        />
-      ))}
-    </div>
+function CategoryPill({ category, className = "" }) {
+  const c = CAT_STYLE[category];
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] ring-1 ${c.bg} ${c.text} ${c.ring} ${className}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${c.dot}`} />
+      {c.label}
+    </span>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  AURORA — soft colored ambient glow blobs, used behind section content */
+/*  Nav                                                                 */
 /* ------------------------------------------------------------------ */
 
-function Aurora({ className = "" }) {
-  return (
-    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-      <div className="absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-violet-600/25 blur-[110px]" />
-      <div className="absolute -right-24 top-10 h-[380px] w-[380px] rounded-full bg-cyan-500/20 blur-[110px]" />
-      <div className="absolute bottom-0 left-1/3 h-[300px] w-[300px] rounded-full bg-fuchsia-500/10 blur-[100px]" />
-    </div>
-  );
+const NAV = [
+  { id: "work", label: "Work" },
+  { id: "services", label: "Services" },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+];
+
+function scrollToId(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
-/* ------------------------------------------------------------------ */
-/*  NAV                                                                 */
-/* ------------------------------------------------------------------ */
 
 function NavBar() {
   const [open, setOpen] = useState(false);
@@ -405,51 +119,42 @@ function NavBar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
-    window.addEventListener("scroll", onScroll);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollTo = (id) => {
+  const go = (id) => {
     setOpen(false);
-    const el = document.getElementById(id.toLowerCase());
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToId(id);
   };
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-[#0b0e17]/90 backdrop-blur-md border-b border-slate-800/80" : "bg-transparent border-b border-transparent"
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        scrolled ? "border-b border-white/5 bg-ink/80 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <button
-          onClick={() => scrollTo("hero")}
-          className="flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-100"
-          style={{ fontFamily: FONTS.display }}
-        >
-          <Terminal className="h-4 w-4 text-cyan-400" strokeWidth={2.25} />
-          <span>
-            Digvijay<span className="text-cyan-400">.</span>Chauhan
+        <button onClick={() => go("top")} className="flex items-center gap-2.5 font-display text-[15px] font-semibold text-white">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-emerald-400 to-sky-500 font-mono text-xs font-bold text-ink">
+            DC
           </span>
+          Digvijay Chauhan
         </button>
 
-        <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map((item) => (
-            <button
-              key={item}
-              onClick={() => scrollTo(item)}
-              className="group relative text-[13px] font-medium text-slate-400 transition-colors hover:text-slate-100"
-            >
-              {item}
-              <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-gradient-to-r from-violet-400 to-cyan-400 shadow-[0_0_8px_rgba(139,92,246,0.6)] transition-all duration-300 group-hover:w-full" />
+        <nav className="hidden items-center gap-7 md:flex">
+          {NAV.map((n) => (
+            <button key={n.id} onClick={() => go(n.id)} className="text-[13px] font-medium text-slate-400 transition-colors hover:text-white">
+              {n.label}
             </button>
           ))}
-          <a
-            href={`mailto:${PROFILE.email}`}
-            className="rounded-full border border-slate-700 bg-[#12151f] px-4 py-1.5 text-[13px] font-medium text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-cyan-300"
+          <button
+            onClick={() => go("contact")}
+            className="rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-ink transition-transform hover:-translate-y-0.5"
           >
-            Contact
-          </a>
+            Hire me
+          </button>
         </nav>
 
         <button className="text-slate-300 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu">
@@ -457,193 +162,189 @@ function NavBar() {
         </button>
       </div>
 
-      {open && (
-        <div className="border-t border-slate-800 bg-[#0b0e17]/95 px-6 py-4 md:hidden">
-          <div className="flex flex-col gap-4">
-            {NAV.map((item) => (
-              <button key={item} onClick={() => scrollTo(item)} className="text-left text-sm text-slate-300">
-                {item}
-              </button>
-            ))}
-            <a href={`mailto:${PROFILE.email}`} className="text-left text-sm text-cyan-300">
-              Contact
-            </a>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden border-t border-white/5 bg-ink/95 px-6 md:hidden"
+          >
+            <div className="flex flex-col gap-4 py-4">
+              {[...NAV, { id: "contact", label: "Contact" }].map((n) => (
+                <button key={n.id} onClick={() => go(n.id)} className="text-left text-sm text-slate-300">
+                  {n.label}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  HERO — copy left, terminal-style readout right (signature element) */
+/*  Hero                                                                */
 /* ------------------------------------------------------------------ */
 
-function HeroTerminal() {
-  const lines = [
-    { k: "candidate", v: '"Digvijay Singh Chauhan"' },
-    { k: "role", v: '"Data Scientist / ML Engineer"' },
-    { k: "focus", v: "[GenAI, RAG, Applied ML]" },
-    { k: "churn_model.accuracy", v: "0.8211" },
-    { k: "projects.deployed", v: "4" },
-    { k: "status", v: '"open_to_work"' },
-  ];
+const HERO_STATS = [
+  { value: String(PROJECTS.length), label: "end-to-end projects on GitHub" },
+  { value: String(PROJECTS.filter((p) => p.category === "food").length), label: "food-tech ML tools" },
+  { value: "−29%", label: "food waste in kitchen tests" },
+  { value: "97.4%", label: "GST fraud caught" },
+];
+
+function HeroCollage() {
+  const picks = ["food-waste-advisor", "gst-invoice-fraud-detector", "food-adulteration-detection"].map((s) => bySlug[s]);
   return (
-    <motion.div
-      className="relative w-full max-w-md overflow-hidden rounded-xl border border-violet-500/20 bg-[#12151f]/70 shadow-2xl shadow-black/40 backdrop-blur"
-      initial={{ opacity: 0, y: 20, scale: 0.98 }}
-      animate={{
-        opacity: 1,
-        scale: 1,
-        y: [0, -8, 0],
-        boxShadow: [
-          "0 0 0px rgba(139,92,246,0)",
-          "0 0 32px rgba(139,92,246,0.18)",
-          "0 0 0px rgba(139,92,246,0)",
-        ],
-      }}
-      transition={{
-        opacity: { duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] },
-        scale: { duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] },
-        y: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 },
-        boxShadow: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 },
-      }}
-    >
-      <div className="flex items-center gap-2 border-b border-slate-800 bg-[#0b0e17]/70 px-4 py-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-        <span className="ml-2 text-[11px] text-slate-500" style={{ fontFamily: FONTS.mono }}>
-          profile.json
-        </span>
-      </div>
-      <div className="p-5 text-[13px] leading-relaxed" style={{ fontFamily: FONTS.mono }}>
-        <div className="text-slate-500">{"{"}</div>
-        {lines.map((l, i) => (
-          <div key={l.k} className="pl-4">
-            <span className="text-violet-300">"{l.k}"</span>
-            <span className="text-slate-600">: </span>
-            <span className={l.k === "status" ? "text-emerald-400" : "text-cyan-300"}>{l.v}</span>
-            {i < lines.length - 1 && <span className="text-slate-600">,</span>}
-          </div>
-        ))}
-        <div className="text-slate-500">
-          {"}"}
-          <span className="caret text-cyan-400">▍</span>
-        </div>
-      </div>
-    </motion.div>
+    <div className="relative mx-auto h-[360px] w-full max-w-[520px] sm:h-[420px]">
+      {picks.map((p, i) => {
+        const pos = [
+          "left-0 top-6 w-[78%] rotate-[-4deg] z-10",
+          "right-0 top-0 w-[70%] rotate-[3deg] z-20",
+          "left-[12%] bottom-0 w-[74%] rotate-[-1deg] z-30",
+        ][i];
+        return (
+          <motion.button
+            key={p.slug}
+            onClick={() => window.dispatchEvent(new CustomEvent("open-project", { detail: p.slug }))}
+            className={`absolute overflow-hidden rounded-xl border border-white/10 bg-panel shadow-2xl shadow-black/60 ${pos}`}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 + i * 0.15, ease: EASE }}
+            whileHover={{ y: -6, rotate: 0, zIndex: 40 }}
+          >
+            <div className="flex items-center gap-1.5 border-b border-white/5 bg-black/40 px-3 py-2">
+              <span className="h-2 w-2 rounded-full bg-red-400/70" />
+              <span className="h-2 w-2 rounded-full bg-yellow-400/70" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
+              <span className="ml-2 truncate font-mono text-[10px] text-slate-500">{p.slug}</span>
+            </div>
+            <img src={cover(p)} alt={p.title} className="block w-full" loading="eager" />
+          </motion.button>
+        );
+      })}
+      <motion.div
+        className="absolute -bottom-4 -right-2 z-40 rounded-xl border border-emerald-400/30 bg-ink/90 px-4 py-3 shadow-xl backdrop-blur"
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 1, duration: 0.5 }}
+      >
+        <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Food waste advisor</div>
+        <div className="font-display text-xl font-semibold text-emerald-300">≈ ₹7.8 L / outlet / yr</div>
+      </motion.div>
+    </div>
   );
 }
-
-const heroContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
-};
-const heroItem = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
-};
 
 function Hero() {
   return (
-    <section id="hero" className="relative overflow-hidden border-b border-slate-800/60">
-      <Aurora />
-      <NeuralBackdrop drift />
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
-        <motion.div variants={heroContainer} initial="hidden" animate="show">
+    <section id="top" className="relative overflow-hidden pt-28 sm:pt-32">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-emerald-500/15 blur-[120px]" />
+        <div className="absolute -right-40 top-20 h-[480px] w-[480px] rounded-full bg-sky-500/15 blur-[120px]" />
+        <div className="absolute inset-0 bg-grid opacity-[0.35] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
+      </div>
+
+      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-16 lg:grid-cols-[1.05fr_0.95fr]">
+        <div>
           <motion.div
-            variants={heroItem}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-slate-700/70 bg-[#12151f]/60 px-3 py-1 text-xs text-slate-400"
-            style={{ fontFamily: FONTS.mono }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1 font-mono text-xs text-emerald-200"
           >
             <span className="relative flex h-2 w-2">
-              <motion.span
-                className="absolute inline-flex h-full w-full rounded-full bg-emerald-400"
-                animate={{ opacity: [0.7, 0, 0.7], scale: [1, 2.2, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            open to remote Data Science / ML fresher roles
+            Available for freelance projects &amp; full-time roles
           </motion.div>
 
           <motion.h1
-            variants={heroItem}
-            className="max-w-xl bg-gradient-to-br from-white via-white to-violet-200 bg-clip-text text-4xl font-semibold leading-[1.08] tracking-tight text-transparent sm:text-5xl lg:text-[3.4rem]"
-            style={{ fontFamily: FONTS.display }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.05, ease: EASE }}
+            className="font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl"
           >
-            {PROFILE.name}
+            I turn messy data into{" "}
+            <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-300 bg-clip-text text-transparent">
+              tools people actually use.
+            </span>
           </motion.h1>
+
           <motion.p
-            variants={heroItem}
-            className="mt-4 max-w-lg text-base text-cyan-300 sm:text-lg"
-            style={{ fontFamily: FONTS.mono }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.12, ease: EASE }}
+            className="mt-6 max-w-xl text-[16px] leading-relaxed text-slate-400"
           >
-            {PROFILE.role}
-          </motion.p>
-          <motion.p variants={heroItem} className="mt-6 max-w-lg text-[15px] leading-relaxed text-slate-400">
-            {PROFILE.pitch}
+            I'm <span className="font-medium text-slate-200">{PROFILE.name}</span>, a data scientist and ML engineer
+            with a <span className="text-emerald-300">Food Technology</span> degree. I build predictive models, NLP and
+            LLM apps, and dashboards end to end: from raw data to a tested, documented app with measured results.
           </motion.p>
 
-          <motion.div variants={heroItem} className="mt-10 flex flex-wrap items-center gap-3">
-            <motion.a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
-              whileHover={{ y: -2, boxShadow: "0 0 24px rgba(139,92,246,0.55)" }}
-              animate={{ boxShadow: ["0 0 0px rgba(139,92,246,0)", "0 0 14px rgba(139,92,246,0.35)", "0 0 0px rgba(139,92,246,0)"] }}
-              transition={{ boxShadow: { duration: 2.6, repeat: Infinity, ease: "easeInOut" } }}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
+            className="mt-9 flex flex-wrap items-center gap-3"
+          >
+            <button
+              onClick={() => scrollToId("work")}
+              className="group inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-400 to-sky-400 px-5 py-3 text-sm font-semibold text-ink shadow-lg shadow-emerald-500/20 transition-transform hover:-translate-y-0.5"
             >
-              <FileText className="h-4 w-4" />
-              View Resume
-            </motion.a>
-            <motion.a
-              href={PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#12151f]/60 px-5 py-2.5 text-sm font-medium text-slate-200"
-              whileHover={{ y: -2, borderColor: "rgba(167,139,250,0.6)", backgroundColor: "rgba(30,27,46,0.8)" }}
-            >
-              <Github className="h-4 w-4" />
-              GitHub
-            </motion.a>
-            <motion.a
-              href={PROFILE.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#12151f]/60 px-5 py-2.5 text-sm font-medium text-slate-200"
-              whileHover={{ y: -2, borderColor: "rgba(167,139,250,0.6)", backgroundColor: "rgba(30,27,46,0.8)" }}
-            >
-              <Linkedin className="h-4 w-4" />
-              LinkedIn
-            </motion.a>
-            <motion.a
-              href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-5 py-2.5 text-sm font-medium text-violet-300"
-              whileHover={{ y: -2, backgroundColor: "rgba(139,92,246,0.2)" }}
+              See my work
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+            <a
+              href={`mailto:${PROFILE.email}?subject=Project%20enquiry`}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
             >
               <Mail className="h-4 w-4" />
-              Contact
-            </motion.a>
+              Start a project
+            </a>
+            <a
+              href={PROFILE.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3 py-3 text-sm font-medium text-slate-400 transition-colors hover:text-white"
+            >
+              <FileText className="h-4 w-4" />
+              Resume
+            </a>
+            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="p-2 text-slate-400 hover:text-white">
+              <Github className="h-5 w-5" />
+            </a>
+            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="p-2 text-slate-400 hover:text-white">
+              <Linkedin className="h-5 w-5" />
+            </a>
           </motion.div>
 
-          <motion.div variants={heroItem} className="mt-14 flex flex-wrap gap-x-8 gap-y-2 text-xs text-slate-500" style={{ fontFamily: FONTS.mono }}>
-            <span className="flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5" /> {PROFILE.location}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Phone className="h-3.5 w-3.5" /> {PROFILE.phone}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Mail className="h-3.5 w-3.5" /> {PROFILE.email}
-            </span>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            className="mt-12 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4"
+          >
+            {HERO_STATS.map((s) => (
+              <div key={s.label}>
+                <div className="font-display text-2xl font-semibold text-white">{s.value}</div>
+                <div className="mt-1 text-xs leading-snug text-slate-500">{s.label}</div>
+              </div>
+            ))}
           </motion.div>
-        </motion.div>
+        </div>
 
-        <div className="flex justify-center lg:justify-end">
-          <HeroTerminal />
+        <HeroCollage />
+      </div>
+
+      <div className="relative border-y border-white/5 bg-white/[0.02]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-6 py-4 font-mono text-xs text-slate-500">
+          {["Python", "SQL", "scikit-learn", "XGBoost", "LangChain", "LangGraph", "Claude API", "FastAPI", "Streamlit", "OpenCV", "SciPy"].map((t) => (
+            <span key={t}>{t}</span>
+          ))}
         </div>
       </div>
     </section>
@@ -651,192 +352,364 @@ function Hero() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  SECTION HEADING — numbered eyebrow + rule                          */
+/*  Work                                                                */
 /* ------------------------------------------------------------------ */
 
-function SectionHeading({ index, eyebrow, title, subtitle }) {
+function ProjectCard({ p, onOpen, large = false }) {
   return (
-    <Reveal className="mb-10 flex items-start gap-4">
-      <span
-        className="mt-1 shrink-0 text-2xl font-semibold text-slate-800"
-        style={{ fontFamily: FONTS.mono }}
-      >
-        {index}
-      </span>
-      <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-violet-400" style={{ fontFamily: FONTS.mono }}>
-          <span className="h-px w-5 bg-gradient-to-r from-violet-400 to-cyan-400" />
-          {eyebrow}
+    <motion.button
+      layout
+      onClick={() => onOpen(p.slug)}
+      className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-panel text-left transition-colors hover:border-white/20"
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.25, ease: EASE }}
+    >
+      <div className={`relative overflow-hidden bg-black/40 ${large ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
+        <img
+          src={cover(p)}
+          alt={`${p.title} screenshot`}
+          loading="lazy"
+          className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/10 to-transparent" />
+        <div className="absolute left-4 top-4 flex gap-2">
+          <span className="rounded-full bg-ink/90 backdrop-blur">
+            <CategoryPill category={p.category} />
+          </span>
+          {p.demo && (
+            <span className="rounded-full bg-emerald-400/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ink">Live</span>
+          )}
         </div>
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-50 sm:text-4xl" style={{ fontFamily: FONTS.display }}>
-          {title}
-        </h2>
-        {subtitle && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-400">{subtitle}</p>}
+        <div className="absolute bottom-3 left-4 right-4">
+          <div className="inline-flex rounded-md bg-ink/85 px-2.5 py-1 font-mono text-[11px] text-emerald-200 ring-1 ring-white/10 backdrop-blur">
+            {p.impact}
+          </div>
+        </div>
       </div>
-    </Reveal>
-  );
-}
 
-/* ------------------------------------------------------------------ */
-/*  ABOUT                                                               */
-/* ------------------------------------------------------------------ */
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className={`font-display font-semibold leading-snug text-white ${large ? "text-xl" : "text-[17px]"}`}>{p.title}</h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-400">{p.tagline}</p>
 
-function About() {
-  const stats = [
-    { label: "Deployed projects", value: "4" },
-    { label: "Churn model accuracy", value: "82.11%" },
-    { label: "Job simulations", value: "2" },
-    { label: "Core stack", value: "Python · SQL · LangChain" },
-  ];
-  return (
-    <section id="about" className="relative overflow-hidden border-b border-slate-800/60 bg-[#0b0e17]">
-      <Aurora className="opacity-40" />
-      <div className="relative mx-auto max-w-6xl px-6 py-20">
-        <SectionHeading index="01" eyebrow="About" title="Background" />
-        <div className="grid gap-12 lg:grid-cols-5">
-          <Reveal delay={0.05} className="lg:col-span-3">
-            <p className="text-[15px] leading-[1.8] text-slate-400">
-              I'm a recent B.Tech graduate (Food Technology, Zakir Husain College of Engineering
-              &amp; Technology, AMU) who pivoted deliberately into data science and generative AI
-              through self-directed, end-to-end builds. Rather than stopping at notebooks, I ship —
-              agentic pipelines with LangGraph, RAG assistants backed by FAISS and Llama 3.3, and
-              classic ML pipelines deployed behind Flask and FastAPI. I've completed virtual job
-              simulations with Tata iQ (GenAI Data Analytics) and BCG X (Data Science), and hold IBM
-              certifications in Machine Learning and Python for Data Science. I'm looking for an
-              entry-level Data Science / ML / AI role where I can keep building things that go from
-              raw data to a working, decision-ready product.
-            </p>
-          </Reveal>
-          <div className="grid grid-cols-2 gap-4 lg:col-span-2">
-            {stats.map((s, i) => (
-              <Reveal key={s.label} delay={0.08 + i * 0.06} className="h-full">
-                <motion.div
-                  className="h-full rounded-xl border border-slate-800 bg-[#12151f]/40 p-5 backdrop-blur-sm"
-                  whileHover={{ y: -3, borderColor: "rgba(100,116,139,0.8)" }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <div className="text-2xl font-semibold text-cyan-300" style={{ fontFamily: FONTS.display }}>
-                    {s.value}
-                  </div>
-                  <div className="mt-1.5 text-xs text-slate-500">{s.label}</div>
-                </motion.div>
-              </Reveal>
+        <div className="mt-5 grid grid-cols-3 gap-2">
+          {p.metrics.map((m) => (
+            <div key={m.label} className="rounded-lg bg-white/[0.03] px-2 py-2.5 ring-1 ring-white/5">
+              <div className="font-display text-[15px] font-semibold text-white">{m.value}</div>
+              <div className="mt-0.5 line-clamp-2 text-[10.5px] leading-tight text-slate-500">{m.label}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-auto flex items-center justify-between pt-5">
+          <div className="flex flex-wrap gap-1.5">
+            {p.stack.slice(0, 3).map((t) => (
+              <span key={t} className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-400">
+                {t}
+              </span>
             ))}
           </div>
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-slate-300 group-hover:text-white">
+            Details <ArrowUpRight className="h-3.5 w-3.5" />
+          </span>
         </div>
+      </div>
+    </motion.button>
+  );
+}
+
+function Work({ onOpen }) {
+  const [cat, setCat] = useState("all");
+  const list = useMemo(() => (cat === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === cat)), [cat]);
+  const counts = useMemo(() => {
+    const c = { all: PROJECTS.length };
+    PROJECTS.forEach((p) => (c[p.category] = (c[p.category] || 0) + 1));
+    return c;
+  }, []);
+
+  return (
+    <section id="work" className="relative scroll-mt-20 py-24">
+      <div className="mx-auto max-w-6xl px-6">
+        <SectionHeading
+          eyebrow="Selected work"
+          title={`${PROJECTS.length} projects, each with a real problem and a measured result`}
+          subtitle="Every project ships as a working app with a README, screenshots, tests and CI. Click any card for the problem, the approach, the numbers and more screenshots."
+        />
+
+        <Reveal className="mb-8 flex flex-wrap gap-2">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setCat(c.id)}
+              className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-all ${
+                cat === c.id ? "bg-white text-ink" : "bg-white/5 text-slate-400 ring-1 ring-white/10 hover:text-white"
+              }`}
+            >
+              {c.label}
+              <span className={`ml-1.5 font-mono text-[11px] ${cat === c.id ? "text-slate-500" : "text-slate-600"}`}>{counts[c.id]}</span>
+            </button>
+          ))}
+        </Reveal>
+
+        <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {list.map((p) => (
+              <motion.div
+                key={p.slug}
+                layout
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.35, ease: EASE }}
+              >
+                <ProjectCard p={p} onOpen={onOpen} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  PROJECTS                                                            */
+/*  Project modal                                                       */
 /* ------------------------------------------------------------------ */
 
-function ProjectCard({ project }) {
-  const [expanded, setExpanded] = useState(false);
-  const a = ACCENTS[project.accent];
+function ProjectModal({ slug, onClose, onNavigate }) {
+  const p = slug ? bySlug[slug] : null;
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => setIdx(0), [slug]);
+
+  const step = useCallback(
+    (d) => {
+      const i = PROJECTS.findIndex((x) => x.slug === slug);
+      onNavigate(PROJECTS[(i + d + PROJECTS.length) % PROJECTS.length].slug);
+    },
+    [slug, onNavigate]
+  );
+
+  useEffect(() => {
+    if (!p) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") setIdx((i) => (i + 1) % p.images.length);
+      if (e.key === "ArrowLeft") setIdx((i) => (i - 1 + p.images.length) % p.images.length);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [p, onClose]);
 
   return (
-    <motion.div
-      className={`group relative flex h-full flex-col rounded-2xl border ${a.border} ${a.borderHover} ${a.glow} bg-[#12151f]/40 p-6 backdrop-blur-sm`}
-      whileHover={{ scale: 1.015, y: -4 }}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <div className={`absolute -top-px left-6 h-px w-14 bg-gradient-to-r ${a.grad}`} />
-
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-lg font-semibold text-slate-100" style={{ fontFamily: FONTS.display }}>
-          {project.title}
-        </h3>
-      </div>
-      <p className="mt-0.5 text-sm text-slate-500">{project.subtitle}</p>
-
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {project.stack.map((t) => (
-          <span key={t} className={`rounded-full ${a.bgSoft} px-2.5 py-0.5 text-[11px] ${a.text}`} style={{ fontFamily: FONTS.mono }}>
-            {t}
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-5 grid grid-cols-3 gap-2">
-        {project.metrics.map((m) => (
-          <div key={m.label} className="rounded-lg border border-slate-800/80 bg-[#0b0e17]/50 p-2.5 text-center">
-            <div className="text-sm font-semibold text-slate-100" style={{ fontFamily: FONTS.mono }}>
-              {m.value}
-            </div>
-            <div className="mt-0.5 text-[10px] leading-tight text-slate-500">{m.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <button
-        onClick={() => setExpanded((e) => !e)}
-        className={`mt-5 flex items-center gap-1 text-xs font-medium ${a.text} focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current`}
-      >
-        <ChevronRight className={`h-3.5 w-3.5 transition-transform ${expanded ? "rotate-90" : ""}`} />
-        {expanded ? "Hide details" : "Problem & approach"}
-      </button>
-
-      {expanded && (
-        <div className="mt-3 space-y-3 border-t border-slate-800 pt-4 text-sm">
-          <div>
-            <div className="mb-1 text-[11px] uppercase tracking-wide text-slate-500" style={{ fontFamily: FONTS.mono }}>
-              Problem
-            </div>
-            <p className="leading-relaxed text-slate-400">{project.problem}</p>
-          </div>
-          <div>
-            <div className="mb-1 text-[11px] uppercase tracking-wide text-slate-500" style={{ fontFamily: FONTS.mono }}>
-              Approach
-            </div>
-            <p className="leading-relaxed text-slate-400">{project.method}</p>
-          </div>
-        </div>
-      )}
-
-      <div className="mt-5 flex items-center gap-4 border-t border-slate-800 pt-4">
-        <a
-          href={project.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition-colors hover:text-slate-100"
+    <AnimatePresence>
+      {p && (
+        <motion.div
+          className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:p-8"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-label={p.title}
         >
-          <Github className="h-4 w-4" />
-          Repo
-        </a>
-        {project.demo ? (
-          <span className="inline-flex items-center gap-1.5 text-sm text-slate-500">
-            <ExternalLink className="h-4 w-4" />
-            Demo below ↓
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 text-sm text-slate-600">
-            <ExternalLink className="h-4 w-4" />
-            Notebook in repo
-          </span>
-        )}
-      </div>
-    </motion.div>
+          <motion.div
+            key={p.slug}
+            className="relative w-full max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-panel shadow-2xl"
+            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={onClose}
+              className="absolute right-3 top-3 z-10 rounded-full bg-ink/80 p-2 text-slate-300 ring-1 ring-white/10 hover:text-white"
+              aria-label="Close"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {/* gallery */}
+            <div className="relative bg-black/50">
+              <div className="flex max-h-[62vh] items-start justify-center overflow-y-auto">
+                <img src={img(p, p.images[idx])} alt={`${p.title} screenshot ${idx + 1}`} className="w-full" />
+              </div>
+              <button
+                onClick={() => setIdx((i) => (i - 1 + p.images.length) % p.images.length)}
+                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-ink/80 p-2 text-white ring-1 ring-white/10"
+                aria-label="Previous screenshot"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                onClick={() => setIdx((i) => (i + 1) % p.images.length)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-ink/80 p-2 text-white ring-1 ring-white/10"
+                aria-label="Next screenshot"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex gap-2 overflow-x-auto border-b border-white/5 bg-black/30 p-3">
+              {p.images.map((name, i) => (
+                <button
+                  key={name}
+                  onClick={() => setIdx(i)}
+                  className={`h-14 w-24 shrink-0 overflow-hidden rounded-md ring-2 transition ${i === idx ? "ring-emerald-400" : "ring-transparent opacity-60 hover:opacity-100"}`}
+                >
+                  <img src={img(p, name)} alt="" className="h-full w-full object-cover object-top" />
+                </button>
+              ))}
+            </div>
+
+            {/* body */}
+            <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr]">
+              <div>
+                <CategoryPill category={p.category} />
+                <h3 className="mt-3 font-display text-2xl font-semibold text-white sm:text-3xl">{p.title}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-slate-300">{p.tagline}</p>
+
+                <div className="mt-6 space-y-5">
+                  <div>
+                    <div className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-rose-300/80">The problem</div>
+                    <p className="text-sm leading-relaxed text-slate-400">{p.problem}</p>
+                  </div>
+                  <div>
+                    <div className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-emerald-300/80">How I solved it</div>
+                    <p className="text-sm leading-relaxed text-slate-400">{p.solution}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-5">
+                <div className="rounded-xl bg-white/[0.03] p-4 ring-1 ring-white/5">
+                  <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-slate-500">Results</div>
+                  <div className="space-y-3">
+                    {p.metrics.map((m) => (
+                      <div key={m.label} className="flex items-baseline justify-between gap-4">
+                        <span className="text-sm text-slate-400">{m.label}</span>
+                        <span className="font-display text-lg font-semibold text-white">{m.value}</span>
+                      </div>
+                    ))}
+                    <div className="flex items-start gap-2 border-t border-white/5 pt-3 text-sm text-emerald-200">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                      {p.impact}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-slate-500">Stack</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {p.stack.map((t) => (
+                      <span key={t} className="rounded-md bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-300 ring-1 ring-white/5">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <p className="flex gap-2 text-xs leading-relaxed text-slate-500">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  {p.data}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={p.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ink"
+                  >
+                    <Github className="h-4 w-4" /> Code &amp; README
+                  </a>
+                  {p.demo && (
+                    <a
+                      href={p.demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-ink"
+                    >
+                      <ExternalLink className="h-4 w-4" /> Live demo
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-white/5 px-6 py-4 text-sm sm:px-8">
+              <button onClick={() => step(-1)} className="inline-flex items-center gap-1 text-slate-400 hover:text-white">
+                <ChevronLeft className="h-4 w-4" /> Previous project
+              </button>
+              <button onClick={() => step(1)} className="inline-flex items-center gap-1 text-slate-400 hover:text-white">
+                Next project <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
-function Projects() {
+/* ------------------------------------------------------------------ */
+/*  Food-tech edge                                                      */
+/* ------------------------------------------------------------------ */
+
+function FoodEdge({ onOpen }) {
+  const food = PROJECTS.filter((p) => p.category === "food");
   return (
-    <section id="projects" className="relative overflow-hidden border-b border-slate-800/60 bg-[#0b0e17]">
-      <Aurora className="opacity-25" />
-      <div className="relative mx-auto max-w-6xl px-6 py-20">
-        <SectionHeading
-          index="02"
-          eyebrow="Selected Work"
-          title="Featured Projects"
-          subtitle="End-to-end builds spanning agentic AI, classic ML, RAG, and data engineering."
-        />
-        <div className="grid gap-6 md:grid-cols-2">
-          {PROJECTS.map((p, i) => (
-            <Reveal key={p.title} delay={(i % 2) * 0.08} className="h-full">
-              <ProjectCard project={p} />
+    <section className="relative overflow-hidden border-y border-white/5 bg-gradient-to-b from-emerald-950/30 to-transparent py-24">
+      <div className="pointer-events-none absolute -right-40 top-0 h-[400px] w-[400px] rounded-full bg-emerald-500/10 blur-[120px]" />
+      <div className="relative mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        <Reveal>
+          <div className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-emerald-300">
+            <FlaskConical className="h-4 w-4" /> My unfair advantage
+          </div>
+          <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
+            A food technologist who writes production-grade ML.
+          </h2>
+          <p className="mt-5 text-[15px] leading-relaxed text-slate-400">
+            Most data scientists have never heard of water activity, hurdle technology or ICMR-NIN targets. My B.Tech
+            in Food Technology means I can talk to QA, R&amp;D and kitchen teams in their language, and put real
+            food-science models inside the ML, not just generic features.
+          </p>
+          <ul className="mt-6 space-y-2.5 text-sm text-slate-300">
+            {[
+              "Predictive microbiology (Ratkowsky model, hurdle concept) in shelf-life prediction",
+              "FSSAI-style rapid tests suggested next to every adulteration result",
+              "Hot-holding and food-safety limits built into kitchen prep plans",
+              "Real IFCT 2017 nutrient data and ICMR-NIN 2020 targets for diet planning",
+            ].map((t) => (
+              <li key={t} className="flex gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <div className="grid grid-cols-2 gap-4">
+          {food.map((p, i) => (
+            <Reveal key={p.slug} delay={i * 0.08}>
+              <button
+                onClick={() => onOpen(p.slug)}
+                className="group block w-full overflow-hidden rounded-xl border border-white/10 bg-panel text-left transition-colors hover:border-emerald-400/40"
+              >
+                <div className="aspect-[16/10] overflow-hidden">
+                  <img src={cover(p)} alt={p.title} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+                </div>
+                <div className="p-3.5">
+                  <div className="text-[13px] font-semibold leading-snug text-white">{p.title}</div>
+                  <div className="mt-1 font-mono text-[11px] text-emerald-300">
+                    {p.metrics[0].value} · {p.metrics[0].label}
+                  </div>
+                </div>
+              </button>
             </Reveal>
           ))}
         </div>
@@ -846,97 +719,61 @@ function Projects() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  DATA APP SHOWCASE                                                   */
+/*  Services                                                            */
 /* ------------------------------------------------------------------ */
 
-const STREAMLIT_URL = "https://amazon-nestle-web-scraping-nzstvig3b3ejvisbfjmx38.streamlit.app/";
-
-function DataAppShowcase() {
-  const kpis = [
-    { label: "Listings scraped", value: "238" },
-    { label: "Avg. rating", value: "4.2 ★" },
-    { label: "Categories tracked", value: "12" },
-  ];
+function Services({ onOpen }) {
   return (
-    <section className="border-b border-slate-800/60 bg-gradient-to-b from-slate-950 to-[#12151f]/30">
-      <div className="mx-auto max-w-6xl px-6 py-20">
+    <section id="services" className="scroll-mt-20 py-24">
+      <div className="mx-auto max-w-6xl px-6">
         <SectionHeading
-          index="03"
-          eyebrow="Live Data App"
-          title="Interactive Analytics Dashboard"
-          subtitle="A Streamlit dashboard built on 238 scraped Amazon product listings — KPIs, search, filtering, and visual EDA."
+          eyebrow="What I can build for you"
+          title="Services"
+          subtitle="Freelance and contract work for startups, food businesses, agencies and analytics teams. Each service links to a project that already does it."
         />
-
-        <Reveal>
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#12151f]/50 shadow-xl shadow-black/20">
-            <div className="flex items-center gap-2 border-b border-slate-800 bg-[#0b0e17]/70 px-4 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-              <span className="ml-3 truncate text-[11px] text-slate-500" style={{ fontFamily: FONTS.mono }}>
-                amazon-nestle-web-scraping.streamlit.app
-              </span>
-              <span className="ml-auto flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-300" style={{ fontFamily: FONTS.mono }}>
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                </span>
-                live
-              </span>
-            </div>
-
-            <div className="grid gap-6 p-6 lg:grid-cols-3">
-              <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-violet-500/20 bg-gradient-to-br from-violet-500/10 to-cyan-500/5 p-8 text-center lg:col-span-2">
-                <span className="rounded-lg bg-violet-500/10 p-3">
-                  <LineChart className="h-6 w-6 text-violet-300" />
-                </span>
-                <p className="max-w-sm text-sm leading-relaxed text-slate-400">
-                  This dashboard runs as a live Streamlit app on its own server — open it directly
-                  for the full interactive experience with real-time filtering and charts.
-                </p>
-                <motion.a
-                  href={STREAMLIT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white"
-                  whileHover={{ y: -2, boxShadow: "0 0 24px rgba(139,92,246,0.5)" }}
-                >
-                  Launch Live Dashboard
-                  <ArrowUpRight className="h-4 w-4" />
-                </motion.a>
-              </div>
-
-              <div className="flex flex-col gap-4">
-                {kpis.map((k) => (
-                  <motion.div
-                    key={k.label}
-                    className="rounded-xl border border-slate-800 bg-[#0b0e17]/50 p-4"
-                    whileHover={{ y: -3, borderColor: "rgba(34,211,238,0.4)" }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="text-xl font-semibold text-cyan-300" style={{ fontFamily: FONTS.display }}>
-                      {k.value}
+        <div className="grid gap-5 md:grid-cols-2">
+          {SERVICES.map((s, i) => {
+            const Icon = ICONS[s.icon];
+            return (
+              <Reveal key={s.title} delay={(i % 2) * 0.08} className="h-full">
+                <div className="flex h-full flex-col rounded-2xl border border-white/[0.07] bg-panel p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-400/20 to-sky-400/20 ring-1 ring-white/10">
+                      <Icon className="h-5 w-5 text-emerald-300" />
+                    </span>
+                    <h3 className="font-display text-lg font-semibold text-white">{s.title}</h3>
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-400">{s.blurb}</p>
+                  <div className="mt-auto pt-5">
+                    <div className="mb-2 font-mono text-[10.5px] uppercase tracking-wider text-slate-600">Proof</div>
+                    <div className="flex flex-wrap gap-2">
+                      {s.proof.map((slug) => (
+                        <button
+                          key={slug}
+                          onClick={() => onOpen(slug)}
+                          className="rounded-md bg-white/5 px-2.5 py-1 text-xs text-slate-300 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white"
+                        >
+                          {bySlug[slug].short}
+                        </button>
+                      ))}
                     </div>
-                    <div className="mt-1 text-xs text-slate-500">{k.label}</div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+                  </div>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-6 py-4">
-              <p className="text-xs text-slate-500">
-                Hosted on Streamlit Community Cloud — first load may take a few seconds to wake up.
-              </p>
-              <a
-                href="https://github.com/digvijay-data/amazon-nestle-web-scraping"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500"
-              >
-                <Github className="h-3.5 w-3.5" />
-                View source
-              </a>
-            </div>
+        <Reveal className="mt-16">
+          <h3 className="mb-6 font-display text-xl font-semibold text-white">How I work</h3>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS.map((s) => (
+              <div key={s.step} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5">
+                <div className="font-mono text-xs text-emerald-300">{s.step}</div>
+                <div className="mt-2 font-semibold text-white">{s.title}</div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.text}</p>
+              </div>
+            ))}
           </div>
         </Reveal>
       </div>
@@ -945,60 +782,100 @@ function DataAppShowcase() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  EXPERIENCE / TIMELINE                                               */
+/*  About                                                               */
+/* ------------------------------------------------------------------ */
+
+function About() {
+  return (
+    <section id="about" className="scroll-mt-20 border-t border-white/5 py-24">
+      <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <SectionHeading eyebrow="About" title="From food labs to data products" />
+          <Reveal delay={0.05}>
+            <div className="space-y-4 text-[15px] leading-[1.8] text-slate-400">
+              <p>
+                I studied Food Technology at Zakir Husain College of Engineering &amp; Technology, AMU, and moved into
+                data science and generative AI through self-directed, end-to-end builds. I don't stop at notebooks: every
+                project here ends as a working app, API or dashboard with tests, CI and an honest results section.
+              </p>
+              <p>
+                I've built agentic pipelines with LangGraph, RAG assistants with FAISS and Llama 3.3, LLM features with the
+                Claude API, classic ML behind Flask and FastAPI, and optimisation models with SciPy. I've completed virtual
+                job simulations with Tata iQ (GenAI Data Analytics) and BCG X (Data Science), and hold IBM certifications in
+                Machine Learning and Python for Data Science.
+              </p>
+              <p>
+                I'm open to freelance projects and to entry-level Data Science, ML and AI roles (remote or on-site), where I
+                can keep turning raw data into decision-ready tools.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+        <Reveal delay={0.1} className="self-center">
+          <div className="rounded-2xl border border-white/10 bg-panel p-6 font-mono text-[13px] leading-relaxed">
+            <div className="mb-4 flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
+              <span className="ml-2 text-[11px] text-slate-500">profile.json</span>
+            </div>
+            {[
+              ["name", `"${PROFILE.name}"`],
+              ["degree", '"B.Tech Food Technology, AMU"'],
+              ["focus", '["Applied ML", "NLP & LLMs", "Food analytics"]'],
+              ["projects", String(PROJECTS.length)],
+              ["based_in", '"Aligarh, India (works remote)"'],
+              ["status", '"open_to_freelance_and_roles"'],
+            ].map(([k, v], i, arr) => (
+              <div key={k} className="pl-3">
+                <span className="text-sky-300">"{k}"</span>
+                <span className="text-slate-600">: </span>
+                <span className={k === "status" ? "text-emerald-300" : "text-amber-200/90"}>{v}</span>
+                {i < arr.length - 1 && <span className="text-slate-600">,</span>}
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Experience                                                          */
 /* ------------------------------------------------------------------ */
 
 function typeMeta(type) {
-  if (type === "education") return { icon: GraduationCap, accent: "indigo", label: "Education" };
-  if (type === "experience") return { icon: Briefcase, accent: "cyan", label: "Experience" };
-  return { icon: Award, accent: "indigo", label: "Certification" };
+  if (type === "education") return { icon: GraduationCap, label: "Education", c: "text-sky-300 bg-sky-400/10" };
+  if (type === "experience") return { icon: Briefcase, label: "Experience", c: "text-emerald-300 bg-emerald-400/10" };
+  return { icon: Award, label: "Certification", c: "text-amber-300 bg-amber-400/10" };
 }
 
-function Timeline() {
+function Experience() {
   return (
-    <section id="experience" className="border-b border-slate-800/60 bg-[#0b0e17]">
-      <div className="mx-auto max-w-6xl px-6 py-20">
-        <SectionHeading
-          index="04"
-          eyebrow="Path"
-          title="Experience & Education"
-          subtitle="Coursework, simulated industry experience, and certifications."
-        />
-
-        <div className="relative ml-3 border-l border-slate-800 pl-8">
+    <section id="experience" className="scroll-mt-20 border-t border-white/5 py-24">
+      <div className="mx-auto max-w-6xl px-6">
+        <SectionHeading eyebrow="Path" title="Experience & education" subtitle="Degree, simulated industry experience and certifications." />
+        <div className="grid gap-5 md:grid-cols-2">
           {TIMELINE.map((item, i) => {
-            const meta = typeMeta(item.type);
-            const a = ACCENTS[meta.accent];
-            const Icon = meta.icon;
+            const m = typeMeta(item.type);
+            const Icon = m.icon;
             return (
-              <Reveal key={i} delay={Math.min(i * 0.06, 0.3)} y={16}>
-                <div className="relative pb-12 last:pb-0">
-                  <motion.span
-                    className={`absolute -left-[41px] flex h-7 w-7 items-center justify-center rounded-full border ${a.border} bg-[#0b0e17]`}
-                    whileHover={{ scale: 1.15 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <Icon className={`h-3.5 w-3.5 ${a.text}`} />
-                  </motion.span>
-
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                    <span className={`rounded-full ${a.bgSoft} px-2 py-0.5 text-[10px] uppercase tracking-wide ${a.text}`} style={{ fontFamily: FONTS.mono }}>
-                      {meta.label}
+              <Reveal key={item.title} delay={(i % 2) * 0.06} className={item.points.length ? "md:row-span-1" : ""}>
+                <div className="h-full rounded-2xl border border-white/[0.07] bg-panel p-6">
+                  <div className="flex items-center gap-2">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wide ${m.c}`}>
+                      <Icon className="h-3 w-3" /> {m.label}
                     </span>
-                    <span className="text-xs text-slate-500" style={{ fontFamily: FONTS.mono }}>
-                      {item.duration}
-                    </span>
+                    <span className="font-mono text-xs text-slate-500">{item.duration}</span>
                   </div>
-                  <h3 className="text-base font-semibold text-slate-100" style={{ fontFamily: FONTS.display }}>
-                    {item.title}
-                  </h3>
+                  <h3 className="mt-3 font-display text-base font-semibold text-white">{item.title}</h3>
                   <p className="text-sm text-slate-500">{item.org}</p>
-
                   {item.points.length > 0 && (
                     <ul className="mt-3 space-y-1.5">
-                      {item.points.map((pt, j) => (
-                        <li key={j} className="flex gap-2 text-sm leading-relaxed text-slate-400">
-                          <span className={`mt-2 h-1 w-1 shrink-0 rounded-full ${a.dot}`} />
+                      {item.points.map((pt) => (
+                        <li key={pt} className="flex gap-2 text-sm leading-relaxed text-slate-400">
+                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-500" />
                           {pt}
                         </li>
                       ))}
@@ -1015,52 +892,31 @@ function Timeline() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  SKILLS                                                              */
+/*  Skills                                                              */
 /* ------------------------------------------------------------------ */
 
 function Skills() {
   return (
-    <section id="skills" className="relative overflow-hidden border-b border-slate-800/60 bg-[#0b0e17]">
-      <Aurora className="opacity-25" />
-      <div className="relative mx-auto max-w-6xl px-6 py-20">
-        <SectionHeading index="05" eyebrow="Toolbox" title="Skills Matrix" />
-        <div className="grid gap-5 md:grid-cols-2">
-          {SKILLS.map((group, gi) => {
-            const a = ACCENTS[group.accent];
-            const Icon = group.icon;
+    <section id="skills" className="scroll-mt-20 border-t border-white/5 py-24">
+      <div className="mx-auto max-w-6xl px-6">
+        <SectionHeading eyebrow="Toolbox" title="Skills, as used in the projects above" />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {SKILLS.map((g, gi) => {
+            const Icon = ICONS[g.icon];
             return (
-              <Reveal key={group.category} delay={(gi % 2) * 0.08} className="h-full self-stretch">
-                <div className={`flex h-full flex-col rounded-2xl border ${a.border} bg-[#12151f]/30 p-6 backdrop-blur-sm transition-colors hover:bg-[#12151f]/50`}>
+              <Reveal key={g.category} delay={(gi % 3) * 0.06} className="h-full">
+                <div className="h-full rounded-2xl border border-white/[0.07] bg-panel p-6">
                   <div className="mb-4 flex items-center gap-2.5">
-                    <span className={`rounded-lg ${a.bgSoft} p-2`}>
-                      <Icon className={`h-4 w-4 ${a.text}`} />
-                    </span>
-                    <h3 className="text-sm font-semibold text-slate-100" style={{ fontFamily: FONTS.display }}>
-                      {group.category}
-                    </h3>
+                    <Icon className="h-4 w-4 text-emerald-300" />
+                    <h3 className="text-sm font-semibold text-white">{g.category}</h3>
                   </div>
-                  <motion.div
-                    className="flex flex-wrap gap-2"
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true, amount: 0.3 }}
-                    variants={{ hidden: {}, show: { transition: { staggerChildren: 0.035 } } }}
-                  >
-                    {group.items.map((item) => (
-                      <motion.span
-                        key={item}
-                        variants={{
-                          hidden: { opacity: 0, scale: 0.85 },
-                          show: { opacity: 1, scale: 1, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } },
-                        }}
-                        whileHover={{ scale: 1.08, borderColor: "rgba(148,163,184,0.6)" }}
-                        className="rounded-md border border-slate-800 bg-[#0b0e17]/50 px-2.5 py-1 text-xs text-slate-300"
-                        style={{ fontFamily: FONTS.mono }}
-                      >
-                        {item}
-                      </motion.span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {g.items.map((s) => (
+                      <span key={s} className="rounded-md bg-white/5 px-2 py-1 font-mono text-[11.5px] text-slate-300 ring-1 ring-white/5">
+                        {s}
+                      </span>
                     ))}
-                  </motion.div>
+                  </div>
                 </div>
               </Reveal>
             );
@@ -1072,57 +928,60 @@ function Skills() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  CONTACT + FOOTER                                                    */
+/*  Contact                                                             */
 /* ------------------------------------------------------------------ */
 
 function Contact() {
   return (
-    <section id="contact" className="relative overflow-hidden bg-[#0b0e17]">
-      <Aurora className="opacity-50" />
-      <NeuralBackdrop />
-      <Reveal className="relative mx-auto max-w-6xl px-6 py-24 text-center">
-        <div className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-violet-400" style={{ fontFamily: FONTS.mono }}>
-          06 — Get in touch
-        </div>
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-50 sm:text-4xl" style={{ fontFamily: FONTS.display }}>
-          Let's build something with data.
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-400">
-          Open to remote Data Science, Machine Learning, and AI fresher roles. Reach out —
-          I usually reply within a day.
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden border-t border-white/5">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute left-1/2 top-0 h-[400px] w-[700px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[120px]" />
+      </div>
+      <Reveal className="relative mx-auto max-w-3xl px-6 py-28 text-center">
+        <div className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-emerald-300">Let's work together</div>
+        <h2 className="font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl">Have data and a decision to make?</h2>
+        <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-slate-400">
+          Tell me what you're trying to decide and what data you have. I'll reply with how I'd approach it, usually within a day.
         </p>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <motion.a
-            href={`mailto:${PROFILE.email}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-500 px-6 py-3 text-sm font-semibold text-white"
-            whileHover={{ y: -2, boxShadow: "0 0 28px rgba(139,92,246,0.5)" }}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={`mailto:${PROFILE.email}?subject=Project%20enquiry`}
+            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-400 to-sky-400 px-6 py-3 text-sm font-semibold text-ink shadow-lg shadow-emerald-500/20"
           >
-            <Mail className="h-4 w-4" />
-            {PROFILE.email}
-          </motion.a>
-        </div>
-
-        <div className="mt-8 flex items-center justify-center gap-6">
-          <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-cyan-300">
-            <Github className="h-4 w-4" /> GitHub
+            <Mail className="h-4 w-4" /> {PROFILE.email}
           </a>
-          <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-cyan-300">
+          <a
+            href={PROFILE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-white hover:bg-white/10"
+          >
             <Linkedin className="h-4 w-4" /> LinkedIn
           </a>
-          <span className="flex items-center gap-1.5 text-sm text-slate-500">
-            <Phone className="h-4 w-4" /> {PROFILE.phone}
+          <a
+            href={PROFILE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-white hover:bg-white/10"
+          >
+            <Github className="h-4 w-4" /> GitHub
+          </a>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-xs text-slate-500">
+          <span className="flex items-center gap-1.5">
+            <Phone className="h-3.5 w-3.5" /> {PROFILE.phone}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5" /> {PROFILE.location}
           </span>
         </div>
       </Reveal>
-
-      <footer className="relative border-t border-slate-800/70 px-6 py-6">
+      <footer className="relative border-t border-white/5 px-6 py-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
           <span>
-            © {new Date().getFullYear()} {PROFILE.name}. Built with React &amp; Tailwind.{" "}
-            <span className="opacity-40">(build v4)</span>
+            © {new Date().getFullYear()} {PROFILE.name}
           </span>
-          <span style={{ fontFamily: FONTS.mono }}>{PROFILE.location}</span>
+          <span>Built with React, Tailwind CSS and Framer Motion</span>
         </div>
       </footer>
     </section>
@@ -1130,33 +989,60 @@ function Contact() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  ROOT                                                                */
+/*  Root                                                                */
 /* ------------------------------------------------------------------ */
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
-  return (
-    <motion.div
-      className="fixed left-0 right-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-violet-400 via-violet-300 to-cyan-400"
-      style={{ scaleX }}
-    />
-  );
+  return <motion.div className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-emerald-400 to-sky-400" style={{ scaleX }} />;
 }
 
-export default function Portfolio() {
+export default function App() {
+  const [openSlug, setOpenSlug] = useState(() => {
+    const h = window.location.hash.replace("#project/", "");
+    return bySlug[h] ? h : null;
+  });
+
+  const open = useCallback((slug) => {
+    setOpenSlug(slug);
+    history.replaceState(null, "", `#project/${slug}`);
+  }, []);
+  const close = useCallback(() => {
+    setOpenSlug(null);
+    history.replaceState(null, "", window.location.pathname);
+  }, []);
+
+  useEffect(() => {
+    const onHash = () => {
+      const h = window.location.hash.replace("#project/", "");
+      if (bySlug[h]) setOpenSlug(h);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    const h = (e) => open(e.detail);
+    window.addEventListener("open-project", h);
+    return () => window.removeEventListener("open-project", h);
+  }, [open]);
+
   return (
-    <div className="min-h-screen bg-[#0b0e17] text-slate-200 antialiased" style={{ fontFamily: FONTS.body }}>
-      <FontLoader />
+    <div className="min-h-screen bg-ink font-sans text-slate-200 antialiased">
       <ScrollProgress />
       <NavBar />
-      <Hero />
-      <About />
-      <Projects />
-      <DataAppShowcase />
-      <Timeline />
-      <Skills />
-      <Contact />
+      <main>
+        <Hero />
+        <Work onOpen={open} />
+        <FoodEdge onOpen={open} />
+        <Services onOpen={open} />
+        <About />
+        <Experience />
+        <Skills />
+        <Contact />
+      </main>
+      <ProjectModal slug={openSlug} onClose={close} onNavigate={open} />
     </div>
   );
 }

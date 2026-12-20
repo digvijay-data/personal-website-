@@ -1,0 +1,498 @@
+/* ------------------------------------------------------------------ */
+/*  All site content lives here. Edit this file to update the site.     */
+/* ------------------------------------------------------------------ */
+
+export const PROFILE = {
+  name: "Digvijay Singh Chauhan",
+  short: "Digvijay",
+  role: "Data Scientist · ML Engineer · GenAI Builder",
+  location: "Aligarh, Uttar Pradesh, India",
+  phone: "+91 6396121602",
+  email: "digvijaychauhan219@gmail.com",
+  github: "https://github.com/digvijay-data",
+  linkedin: "https://linkedin.com/in/digvijaychauhan219",
+  resume: "/resume.pdf",
+};
+
+const GH = "https://github.com/digvijay-data/";
+
+/*
+ * LIVE DEMOS: when a Streamlit app is deployed, paste its URL into `demo`.
+ * Cards and the project modal show a "Live demo" button only when `demo` is set.
+ */
+
+export const CATEGORIES = [
+  { id: "all", label: "All work" },
+  { id: "food", label: "Food Tech" },
+  { id: "nlp", label: "NLP & LLM" },
+  { id: "ml", label: "ML & Risk" },
+  { id: "analytics", label: "Analytics" },
+];
+
+export const PROJECTS = [
+  {
+    slug: "food-shelf-life-predictor",
+    short: "Shelf-Life Predictor",
+    title: "Food Quality & Shelf-Life Predictor",
+    category: "food",
+    tagline: "Predicts how many days a food batch stays safe from its real storage conditions, and ranks the fixes that make it last longer.",
+    problem:
+      "A printed best-before date assumes ideal storage. Real cold chains break, so good food is wasted and spoiled food gets sold.",
+    solution:
+      "Gradient boosting combined with predictive-microbiology domain knowledge (Ratkowsky temperature model, hurdle concept) across 12 Indian and global products, from paneer and dahi to raw chicken. Gives a Fresh / Consume Soon / Spoiled call and quantified advice such as “store at 4 °C: +5.3 days”.",
+    impact: "82.6% less error than a fixed label date",
+    metrics: [
+      { value: "0.963", label: "R² on 2,400 held-out batches" },
+      { value: "1.0 day", label: "Mean absolute error" },
+      { value: "87%", label: "Correct freshness calls" },
+    ],
+    stack: ["scikit-learn", "Predictive microbiology", "Streamlit", "Plotly", "pytest"],
+    data: "Simulated batches built from published microbial growth models.",
+    repo: GH + "food-shelf-life-predictor",
+    demo: null,
+    images: ["1-02_spoiled_chicken", "2-01_fresh_paneer", "3-04_batch_upload", "4-05_model_performance"],
+    featured: true,
+  },
+  {
+    slug: "food-adulteration-detection",
+    short: "Adulteration Detection",
+    title: "Food Adulteration Detection System",
+    category: "food",
+    tagline: "Computer-vision screening of Indian spices: finds what adulterant is mixed in, estimates how much, and names the 2-minute rapid test to confirm it.",
+    problem:
+      "Turmeric coloured with metanil yellow, chilli bulked with brick powder, pepper mixed with papaya seeds. Lab tests take days, so most lots are never checked.",
+    solution:
+      "Hand-crafted colour, texture and particle features with OpenCV and scikit-image, then a classifier and a level regressor. Built as a fast first-line screen that decides which lots need a lab test.",
+    impact: "Detection is 98–100% above 15% adulteration",
+    metrics: [
+      { value: "93.3%", label: "Accuracy over 8 classes" },
+      { value: "0.984", label: "ROC-AUC, adulterated vs pure" },
+      { value: "±3.1 pp", label: "Adulteration level error" },
+    ],
+    stack: ["OpenCV", "scikit-image", "scikit-learn", "Streamlit"],
+    data: "Synthetic spice images generated for this project.",
+    repo: GH + "food-adulteration-detection",
+    demo: null,
+    images: ["1-01_metanil_yellow_turmeric", "2-02_brick_powder_chilli", "3-03_papaya_seeds_pepper", "4-06_upload_mode"],
+    featured: true,
+  },
+  {
+    slug: "food-waste-advisor",
+    short: "Food Waste Advisor",
+    title: "Food Waste Prediction & Reduction Advisor",
+    category: "food",
+    tagline: "Tells a commercial kitchen how much of each dish to cook tomorrow, and shows where its food waste comes from.",
+    problem:
+      "Indian restaurants and canteens throw away about a fifth of what they cook, yet popular dishes still sell out on 1 in 4 days.",
+    solution:
+      "Next-day demand forecasting with gradient boosting, turned into prep quantities with the newsvendor model and food-safety-aware holding limits. Tested on 4 unseen months across 4 outlets and 23 dishes, including Navratri and Diwali.",
+    impact: "≈ ₹7.8 lakh more margin per outlet per year",
+    metrics: [
+      { value: "−29%", label: "Food wasted (5.7 tonnes)" },
+      { value: "−36%", label: "Food cost wasted" },
+      { value: "+5.3%", label: "Contribution margin, same sell-out rate" },
+    ],
+    stack: ["scikit-learn", "Newsvendor optimisation", "pandas", "Streamlit"],
+    data: "Synthetic, realistic 2-year sales history for 4 outlets.",
+    repo: GH + "food-waste-advisor",
+    demo: null,
+    images: ["1-prep_plan", "2-policy_simulator", "3-waste_insights", "4-what_if"],
+    featured: true,
+  },
+  {
+    slug: "smart-recipe-nutrition-optimizer",
+    short: "Recipe & Nutrition Optimizer",
+    title: "Smart Recipe & Nutrition Optimizer",
+    category: "food",
+    tagline: "Plans the cheapest Indian day of eating that meets every ICMR-NIN nutrient target, grades recipes A–E and suggests healthier swaps.",
+    problem:
+      "Tiffin operators, dietitians and food R&D teams plan menus and reformulations by hand in spreadsheets, one table lookup at a time.",
+    solution:
+      "Mixed-integer and linear programming (SciPy, HiGHS) on 542 foods from the Indian Food Composition Tables 2017, with ICMR-NIN 2020 targets personalised by sex, activity and goal. Reformulates recipes with the smallest possible change.",
+    impact: "A fully adequate day costs ₹37–₹92",
+    metrics: [
+      { value: "542", label: "Real IFCT 2017 foods" },
+      { value: "16 / 16", label: "Plans meet 100% of targets" },
+      { value: "< 1 s", label: "To build an optimal day" },
+    ],
+    stack: ["SciPy MILP / LP", "pandas", "Streamlit", "Plotly"],
+    data: "Real data: Indian Food Composition Tables 2017 (NIN). Prices are indicative.",
+    repo: GH + "smart-recipe-nutrition-optimizer",
+    demo: null,
+    images: ["1-01_diet_optimizer", "2-02_recipe_analyzer", "3-03_swaps_reformulation", "4-04_food_explorer"],
+    featured: false,
+  },
+  {
+    slug: "support-ticket-intelligence",
+    short: "Support Ticket Intelligence",
+    title: "Support Ticket Intelligence System",
+    category: "nlp",
+    tagline: "Turns a messy support inbox into a prioritised, routed, ready-to-answer queue, with an LLM-written agent brief and draft reply.",
+    problem:
+      "Agents lose hours reading, tagging and routing tickets by hand, while urgent ones (money stuck, hacked accounts, legal threats) wait in the same queue.",
+    solution:
+      "TF-IDF + calibrated Linear SVM for category, models for priority, sentiment and SLA-breach risk, escalation signals and similar-ticket search. Claude writes the brief and reply, with a rule-based fallback. Served via Streamlit and a FastAPI service.",
+    impact: "≈ 0.1 ms per ticket to classify",
+    metrics: [
+      { value: "95.4%", label: "Category accuracy (8 classes)" },
+      { value: "0.948", label: "Macro-F1" },
+      { value: "94%", label: "Priority within one level" },
+    ],
+    stack: ["scikit-learn", "NLP", "Claude API", "FastAPI", "Streamlit"],
+    data: "Synthetic tickets with deliberate label noise.",
+    repo: GH + "support-ticket-intelligence",
+    demo: null,
+    images: ["1-03_security_escalation", "2-02_triage_result", "3-05_support_insights", "4-07_api_docs"],
+    featured: true,
+  },
+  {
+    slug: "gst-invoice-fraud-detector",
+    short: "GST Fraud Detector",
+    title: "GST Invoice Anomaly & Fraud Detector",
+    category: "ml",
+    tagline: "Catches fake invoices, circular trading and ITC fraud in Indian GST B2B data, and explains every alert with reason codes.",
+    problem:
+      "Fake invoices and bogus Input Tax Credit are a major source of GST leakage. Simple rule lists miss organised fraud and drown reviewers in false alarms.",
+    solution:
+      "11 GST compliance rules (GSTIN checksum, date-aware HSN rates incl. GST 2.0, e-way bill, GSTR-2B reconciliation), supplier and trade-network features, Isolation Forest and XGBoost blended into one 0–100 risk score.",
+    impact: "Tested on 6 unseen months after the GST 2.0 rate change",
+    metrics: [
+      { value: "97.4%", label: "Fraudulent invoices caught" },
+      { value: "2.6%", label: "Legit invoices flagged" },
+      { value: "0.963", label: "XGBoost PR-AUC" },
+    ],
+    stack: ["XGBoost", "Isolation Forest", "Rules engine", "Streamlit"],
+    data: "Synthetic GSTR-1 style invoices with planted fraud schemes.",
+    repo: GH + "gst-invoice-fraud-detector",
+    demo: null,
+    images: ["1-check_invoice", "2-dashboard", "3-investigate", "4-model_performance"],
+    featured: true,
+  },
+  {
+    slug: "voc-action-engine",
+    short: "VOC Action Engine",
+    title: "Voice of Customer (VOC) Action Engine",
+    category: "nlp",
+    tagline: "Turns thousands of reviews, tickets and survey comments into a ranked action plan: what’s broken, where, who owns it, and what to do this week.",
+    problem:
+      "Sentiment dashboards stop at “32% negative”. Severe problems like food-safety complaints get buried in volume, and nobody is told what to fix.",
+    solution:
+      "Aspect-level sentiment (VADER extended with Hinglish and food vocabulary), a 0–100 priority score with food-safety always P1, emerging-issue alerts, hotspot lift, NMF theme discovery and optional Claude action briefs.",
+    impact: "Found all planted issues, incl. an emerging packaging leak",
+    metrics: [
+      { value: "0.97", label: "Aspect tagging F1" },
+      { value: "0.99", label: "Aspect sentiment accuracy" },
+      { value: "3,000", label: "Reviews → owner-assigned actions" },
+    ],
+    stack: ["NLP", "VADER", "NMF topics", "Claude API", "Streamlit"],
+    data: "Synthetic reviews for a fictional ready-meals brand.",
+    repo: GH + "voc-action-engine",
+    demo: null,
+    images: ["1-overview", "2-action_plan", "3-priorities", "4-trends"],
+    featured: false,
+  },
+  {
+    slug: "job-market-skill-demand-analyzer",
+    short: "Job Market Analyzer",
+    title: "Job Market Skill Demand Analyzer",
+    category: "analytics",
+    tagline: "What Indian tech employers actually ask for, which skills are rising, and which ones pay more, with a personal “what to learn next” advisor.",
+    problem:
+      "Students, colleges and recruiters make upskilling and pay decisions on gut feel, while the real signal is buried in free-text job postings.",
+    solution:
+      "NLP extracts 65 skills and maps 48 messy titles to 10 role families. Two years of demand trends, a hedonic wage regression that prices each skill, and a salary model behind a skill-gap advisor.",
+    impact: "LLM skills carry a +13.8% salary premium",
+    metrics: [
+      { value: "12,000", label: "Job postings analysed" },
+      { value: "0.88", label: "Salary model R²" },
+      { value: "₹1.79 L", label: "Salary MAE (vs ₹3.94 L baseline)" },
+    ],
+    stack: ["pandas", "regex NLP", "scikit-learn", "Plotly", "Streamlit"],
+    data: "Calibrated synthetic postings.",
+    repo: GH + "Job-market-skill-demand-analyzer",
+    demo: null,
+    images: ["1-dashboard_demand", "2-dashboard_trends", "3-dashboard_salary", "4-dashboard_advisor"],
+    featured: false,
+  },
+  {
+    slug: "contract-risk-analyzer",
+    short: "Contract Risk Analyzer",
+    title: "Contract & Agreement Risk Analyzer",
+    category: "nlp",
+    tagline: "Upload a contract and get a clause-by-clause risk report in seconds, with why each clause is risky and wording to send back.",
+    problem:
+      "Freelancers and small businesses sign contracts written by the other side, and a lawyer’s review often costs more than the project.",
+    solution:
+      "Reads PDF / DOCX, splits it into clauses, classifies 17 clause types, runs 28 explainable rules that also look for protective wording, scores the contract 0–100 and suggests replacement wording. Optional Claude review.",
+    impact: "Balanced contracts score 0, one-sided ones score 99",
+    metrics: [
+      { value: "28", label: "Explainable risk rules" },
+      { value: "95%", label: "Clause-type accuracy (benchmark)" },
+      { value: "~6 ms", label: "Per 350-word contract" },
+    ],
+    stack: ["NLP", "pypdf", "python-docx", "Claude API", "Streamlit"],
+    data: "Synthetic sample contracts plus a hand-labelled clause benchmark.",
+    repo: GH + "contract-risk-analyzer",
+    demo: null,
+    images: ["1-overview", "2-clause_explorer", "3-negotiation", "4-risk_breakdown"],
+    featured: false,
+  },
+  {
+    slug: "creator-analytics-idea-generator",
+    short: "Creator Analytics",
+    title: "Creator Analytics + Content Idea Generator",
+    category: "analytics",
+    tagline: "Finds what actually works on a creator’s channel, then turns it into ranked content ideas and a draft-post scorer.",
+    problem:
+      "Creators and agencies guess what to post next. Raw view counts hide what works because audiences grow and one viral post skews every average.",
+    solution:
+      "Normalises each post against the creator’s own rolling baseline, measures the lift from format, topic, timing and packaging, and trains a gradient-boosting model that scores new ideas. Claude can write the ideas.",
+    impact: "Evening posts +27%, face thumbnails +23%",
+    metrics: [
+      { value: "3,073", label: "Posts from 8 creators" },
+      { value: "0.49", label: "Spearman rank correlation" },
+      { value: "+23%", label: "Lift from a face thumbnail" },
+    ],
+    stack: ["pandas", "scikit-learn", "Plotly", "Claude API", "Streamlit"],
+    data: "Synthetic posts from 8 creators.",
+    repo: GH + "creator-analytics-idea-generator",
+    demo: null,
+    images: ["1-dashboard_overview", "2-dashboard_ideas", "3-dashboard_timing", "4-draft_scorer"],
+    featured: false,
+  },
+  {
+    slug: "customer-churn-prediction",
+    short: "Churn Prediction",
+    title: "Customer Churn Prediction",
+    category: "ml",
+    tagline: "Scores a telecom customer’s churn risk, explains why with SHAP, puts a rupee value on it and ranks a whole list into a call list.",
+    problem:
+      "The operator loses about 1 in 4 customers, but retention budgets are limited: the team needs to know who will leave, why, and what to offer.",
+    solution:
+      "8 classifiers tuned with 5-fold CV (CatBoost selected), a decision threshold tuned to 0.34 on out-of-fold predictions, SHAP explanations, revenue at risk and batch scoring, served from a Flask app and JSON API.",
+    impact: "Churners caught went from 51% to 72%",
+    metrics: [
+      { value: "71.9%", label: "Churners caught (recall)" },
+      { value: "0.846", label: "Test ROC-AUC" },
+      { value: "7,043", label: "Customers (IBM Telco)" },
+    ],
+    stack: ["CatBoost", "SHAP", "scikit-learn", "Flask"],
+    data: "Real data: IBM Telco Customer Churn dataset.",
+    repo: GH + "customer-churn-prediction",
+    demo: null,
+    images: ["1-high_risk", "2-what_if_contract", "3-batch_scoring", "4-model_comparison"],
+    featured: false,
+  },
+  {
+    slug: "customer-churn-llm",
+    short: "Churn RAG Assistant",
+    title: "Churn AI Assistant (RAG)",
+    category: "nlp",
+    tagline: "A retrieval-augmented chatbot that answers questions about the churn project from its own docs, shows its sources and says “I don’t know” instead of guessing.",
+    problem:
+      "A general chatbot answers project questions confidently and wrongly, because it has never seen the project.",
+    solution:
+      "Hybrid BM25 + FAISS vector retrieval with section-title boost and follow-up handling, grounded generation with Llama 3.3 70B on Groq, and an offline extractive mode. Measured on a labelled set of 54 questions.",
+    impact: "Refuses 100% of off-topic questions",
+    metrics: [
+      { value: "100%", label: "Right section in top 3" },
+      { value: "0.963", label: "MRR" },
+      { value: "92%", label: "Answers with the right fact" },
+    ],
+    stack: ["LangChain", "FAISS", "BM25", "Llama 3.3", "Flask"],
+    data: "Knowledge base written from the churn project’s real results.",
+    repo: GH + "customer-churn-llm",
+    demo: null,
+    images: ["1-chat_retention", "2-chat_followup", "3-chat_refusal", "4-home"],
+    featured: false,
+  },
+  {
+    slug: "aivoa-complaint-system",
+    short: "AIVOA Complaints",
+    title: "AIVOA Complaint Management System",
+    category: "nlp",
+    tagline: "AI-assisted intake and risk triage for pharmaceutical complaints: paste an email or upload a PDF, get fields, severity and an adverse-event flag.",
+    problem:
+      "Quality teams log complaints by hand, and the costly mistake is missing a patient-safety signal hidden inside a long email.",
+    solution:
+      "React front end, FastAPI back end and a 3-step LangGraph workflow (extract → assess risk → validate) with Groq-hosted Llama, a rule-based safety net, duplicate / same-batch checks and a searchable register.",
+    impact: "Every adverse event caught, zero false alarms",
+    metrics: [
+      { value: "100%", label: "Adverse-event recall" },
+      { value: "98%", label: "Fields extracted (held-out)" },
+      { value: "45", label: "Hand-labelled complaints" },
+    ],
+    stack: ["LangGraph", "Groq", "FastAPI", "React", "PostgreSQL"],
+    data: "Fictional complaints, hand-labelled; dev and held-out split.",
+    repo: GH + "aivoa-complaint-system",
+    demo: null,
+    images: ["1-adverse_event", "2-overview", "3-register", "4-pdf_upload"],
+    featured: false,
+  },
+  {
+    slug: "amazon-nestle-web-scraping",
+    short: "Amazon Scraping",
+    title: "Amazon Nestlé Scraping & Analytics",
+    category: "analytics",
+    tagline: "Scrapes Nestlé listings from Amazon India, cleans and categorises them, and compares fair prices per 100 g in an interactive dashboard.",
+    problem:
+      "Brand and pricing teams want to see how products appear on a marketplace, but there is no download and the raw listings are messy.",
+    solution:
+      "Polite requests + BeautifulSoup scraper, cleaning and brand / category mapping, pack-size parsing for ₹ per 100 g, and a Streamlit dashboard with filters, value picks and CSV download. 57 tests.",
+    impact: "Fair unit-price comparison across pack sizes",
+    metrics: [
+      { value: "189", label: "Unique listings" },
+      { value: "29", label: "Brands mapped" },
+      { value: "4.38★", label: "Average rating" },
+    ],
+    stack: ["BeautifulSoup", "requests", "pandas", "Altair", "Streamlit"],
+    data: "Real data: July 2026 snapshot of Amazon India search results.",
+    repo: GH + "amazon-nestle-web-scraping",
+    demo: "https://amazon-nestle-web-scraping-nzstvig3b3ejvisbfjmx38.streamlit.app/",
+    images: ["1-dashboard_categories", "2-dashboard_unit_price", "3-dashboard_value_picks", "4-dashboard_search_kitkat"],
+    featured: false,
+  },
+];
+
+export const SERVICES = [
+  {
+    title: "Food-industry analytics",
+    blurb:
+      "Shelf-life and quality prediction, adulteration screening, waste reduction and nutrition optimisation, built by someone with a Food Technology degree who speaks QA and R&D.",
+    proof: ["food-shelf-life-predictor", "food-adulteration-detection", "food-waste-advisor", "smart-recipe-nutrition-optimizer"],
+    icon: "leaf",
+  },
+  {
+    title: "NLP & LLM applications",
+    blurb:
+      "Ticket triage, document and contract review, review mining and RAG chatbots that cite sources, with offline fallbacks so they keep working without an API key.",
+    proof: ["support-ticket-intelligence", "contract-risk-analyzer", "voc-action-engine", "customer-churn-llm"],
+    icon: "sparkles",
+  },
+  {
+    title: "Predictive models & risk scoring",
+    blurb:
+      "Churn, fraud and demand models evaluated on honest held-out data, explained with reason codes or SHAP, and turned into rupee impact.",
+    proof: ["gst-invoice-fraud-detector", "customer-churn-prediction", "food-waste-advisor"],
+    icon: "brain",
+  },
+  {
+    title: "Dashboards, scraping & insight reports",
+    blurb:
+      "From raw web or CSV data to a clean dataset, an interactive Streamlit dashboard and a short report a manager can act on.",
+    proof: ["job-market-skill-demand-analyzer", "creator-analytics-idea-generator", "amazon-nestle-web-scraping"],
+    icon: "chart",
+  },
+];
+
+export const PROCESS = [
+  { step: "01", title: "Understand the decision", text: "Who will use the output, what they decide with it, and what a wrong answer costs." },
+  { step: "02", title: "Data & a baseline", text: "Clean the data, then beat a simple baseline (the chef’s rule, the label date) before anything fancy." },
+  { step: "03", title: "Build & test honestly", text: "Time-based or held-out evaluation, known limits written down, tests and CI on every repo." },
+  { step: "04", title: "Ship something usable", text: "A web app, API or report with a README, screenshots and clear run steps." },
+];
+
+export const TIMELINE = [
+  {
+    type: "education",
+    title: "B.Tech, Food Technology",
+    org: "Zakir Husain College of Engineering & Technology, AMU",
+    duration: "Sep 2022 – Jun 2026",
+    points: [
+      "CGPA 7.26/10",
+      "Coursework: Machine Learning, Statistics, Data Analysis (via IBM certification)",
+      "Built 14 end-to-end ML, GenAI and analytics projects, 4 of them in the food domain",
+    ],
+  },
+  {
+    type: "experience",
+    title: "Tata GenAI-Powered Data Analytics Job Simulation",
+    org: "Tata iQ (Forage)",
+    duration: "2026",
+    points: [
+      "Performed EDA using GenAI tools to assess data quality and identify customer risk indicators for the Financial Services team",
+      "Designed a predictive modeling framework for customer delinquency risk",
+      "Proposed an AI-driven collections strategy incorporating ethical AI principles and automation",
+    ],
+  },
+  {
+    type: "experience",
+    title: "BCG X Data Science Job Simulation",
+    org: "BCG X (Forage)",
+    duration: "2026",
+    points: [
+      "Built a Random Forest classifier for customer churn prediction at a major utility company",
+      "Ran EDA and feature engineering to surface churn drivers",
+      "Delivered an executive summary with actionable business recommendations",
+    ],
+  },
+  {
+    type: "certification",
+    title: "IBM Machine Learning Professional Certificate",
+    org: "Coursera",
+    duration: "2026",
+    points: [],
+  },
+  {
+    type: "certification",
+    title: "Python for Data Science, AI & Development",
+    org: "IBM · Coursera",
+    duration: "2026",
+    points: [],
+  },
+];
+
+export const SKILLS = [
+  {
+    category: "Languages & Data",
+    icon: "database",
+    items: ["Python", "SQL", "PostgreSQL", "SQLite", "MySQL", "SQLAlchemy", "pandas", "NumPy"],
+  },
+  {
+    category: "Machine Learning",
+    icon: "brain",
+    items: [
+      "scikit-learn",
+      "XGBoost",
+      "CatBoost",
+      "LightGBM",
+      "Isolation Forest",
+      "SHAP",
+      "Cross-validation",
+      "Threshold tuning",
+      "Time-based evaluation",
+    ],
+  },
+  {
+    category: "NLP, LLMs & GenAI",
+    icon: "sparkles",
+    items: [
+      "TF-IDF + linear models",
+      "Aspect sentiment",
+      "Topic modelling",
+      "RAG",
+      "FAISS",
+      "BM25",
+      "LangChain",
+      "LangGraph",
+      "Claude API",
+      "Llama 3.3 / Groq",
+      "Prompt engineering",
+    ],
+  },
+  {
+    category: "Optimisation & Vision",
+    icon: "target",
+    items: ["SciPy MILP / LP", "Newsvendor model", "OpenCV", "scikit-image"],
+  },
+  {
+    category: "Apps, APIs & Visuals",
+    icon: "chart",
+    items: ["Streamlit", "Flask", "FastAPI", "React (basics)", "Plotly", "Altair", "Matplotlib", "Power BI", "Excel"],
+  },
+  {
+    category: "Engineering habits",
+    icon: "wrench",
+    items: ["Git & GitHub", "pytest", "ruff", "GitHub Actions CI", "BeautifulSoup scraping", "Jupyter"],
+  },
+];
