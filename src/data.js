@@ -24,12 +24,59 @@ const GH = "https://github.com/digvijay-data/";
 export const CATEGORIES = [
   { id: "all", label: "All work" },
   { id: "food", label: "Food Tech" },
+  { id: "agents", label: "Agentic AI & LLMOps" },
   { id: "nlp", label: "NLP & LLM" },
   { id: "ml", label: "ML & Risk" },
   { id: "analytics", label: "Analytics" },
 ];
 
 export const PROJECTS = [
+  {
+    slug: "multi-agent-analyst",
+    short: "Multi-Agent Analyst",
+    title: "Multi-Agent Analyst",
+    category: "agents",
+    tagline: "Ask a business question in plain English and get a fact-checked, cited report from a team of AI agents.",
+    problem:
+      "Business teams wait days for answers to “why did X change?”. Generic chatbots answer fast but make numbers up and never show their work, so nobody trusts them with a decision.",
+    solution:
+      "A LangGraph team of agents: a planner drafts the steps and pauses for human approval, SQL, document and web agents gather evidence in parallel (governed semantic layer on DuckDB, hybrid BM25 + vector search), an analyst ranks drivers and anomalies, a writer drafts a cited report and a fact-checker verifies every number. Includes long-term memory, a SQL guard and an MCP server. Runs without an API key; Claude takes over in live mode.",
+    impact: "916 report numbers fact-checked, 100% grounded and cited",
+    metrics: [
+      { value: "100%", label: "Answer accuracy (30 Qs)" },
+      { value: "20/20", label: "Unsafe SQL attacks blocked" },
+      { value: "0.21 s", label: "p95 latency per question" },
+    ],
+    stack: ["LangGraph", "Claude", "DuckDB", "pgvector", "MCP", "Streamlit", "pytest"],
+    data: "Synthetic Indian D2C brand (130k orders, 10 cities, 5 channels) with planted business stories.",
+    repo: GH + "multi-agent-analyst",
+    demo: null,
+    images: ["1-02_report", "2-01_plan_approval", "3-05_fact_check", "4-04_agent_trace"],
+    featured: true,
+  },
+  {
+    slug: "llm-eval-guardrails",
+    short: "evalguard",
+    title: "evalguard: LLM Evaluation & Guardrails Platform",
+    category: "agents",
+    tagline: "Tests a RAG or agent app for hallucination, accuracy, refusals, safety, cost and latency, and blocks the release when quality drops.",
+    problem:
+      "A “small” prompt change or a cheaper model silently makes an LLM feature worse, and nobody notices until users complain.",
+    solution:
+      "Runs a golden dataset through the app, grades every answer claim by claim with a calibrated LLM-as-judge, puts guardrails in front of and behind the model (Indian PII with checksums, prompt injection in English, Hinglish and base64) and gates releases with bootstrap confidence intervals and McNemar tests. CLI, FastAPI, Next.js dashboard and OpenTelemetry tracing.",
+    impact: "Caught a silent regression (refusal accuracy 100% → 0%, p = 0.0001) before it shipped",
+    metrics: [
+      { value: "−95%", label: "Cost cut, final release" },
+      { value: "0.98", label: "Judge agreement (κ)" },
+      { value: "100%", label: "PII recall, held-out" },
+    ],
+    stack: ["Claude", "FastAPI", "Next.js", "OpenTelemetry", "SQLAlchemy", "pytest"],
+    data: "65-case golden set for a fictional Indian payments help bot, 4 releases.",
+    repo: GH + "llm-eval-guardrails",
+    demo: null,
+    images: ["1-overview", "2-gate_fail", "3-guardrails_pii", "4-calibration"],
+    featured: true,
+  },
   {
     slug: "food-shelf-life-predictor",
     short: "Shelf-Life Predictor",
@@ -363,10 +410,10 @@ export const SERVICES = [
     icon: "leaf",
   },
   {
-    title: "NLP & LLM applications",
+    title: "LLM apps, AI agents & evals",
     blurb:
-      "Ticket triage, document and contract review, review mining and RAG chatbots that cite sources, with offline fallbacks so they keep working without an API key.",
-    proof: ["support-ticket-intelligence", "contract-risk-analyzer", "voc-action-engine", "customer-churn-llm"],
+      "Ticket triage, contract review, review mining, RAG chatbots and multi-agent analysts that cite sources and fact-check numbers, plus evaluation suites and guardrails so an LLM feature never silently gets worse.",
+    proof: ["multi-agent-analyst", "llm-eval-guardrails", "support-ticket-intelligence", "contract-risk-analyzer", "voc-action-engine"],
     icon: "sparkles",
   },
   {
@@ -401,7 +448,7 @@ export const TIMELINE = [
     points: [
       "CGPA 7.26/10",
       "Coursework: Machine Learning, Statistics, Data Analysis (via IBM certification)",
-      "Built 14 end-to-end ML, GenAI and analytics projects, 4 of them in the food domain",
+      "Built 16 end-to-end ML, GenAI, agent and analytics projects, 4 of them in the food domain",
     ],
   },
   {
@@ -478,6 +525,10 @@ export const SKILLS = [
       "Claude API",
       "Llama 3.3 / Groq",
       "Prompt engineering",
+      "Multi-agent systems",
+      "MCP",
+      "LLM evals & guardrails",
+      "OpenTelemetry tracing",
     ],
   },
   {

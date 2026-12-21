@@ -46,6 +46,7 @@ const ICONS = {
 
 const CAT_STYLE = {
   food: { label: "Food Tech", text: "text-emerald-300", bg: "bg-emerald-400/10", ring: "ring-emerald-400/30", dot: "bg-emerald-400" },
+  agents: { label: "Agentic AI", text: "text-pink-300", bg: "bg-pink-400/10", ring: "ring-pink-400/30", dot: "bg-pink-400" },
   nlp: { label: "NLP & LLM", text: "text-violet-300", bg: "bg-violet-400/10", ring: "ring-violet-400/30", dot: "bg-violet-400" },
   ml: { label: "ML & Risk", text: "text-amber-300", bg: "bg-amber-400/10", ring: "ring-amber-400/30", dot: "bg-amber-400" },
   analytics: { label: "Analytics", text: "text-sky-300", bg: "bg-sky-400/10", ring: "ring-sky-400/30", dot: "bg-sky-400" },
