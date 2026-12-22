@@ -22,3 +22,26 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* gradient edge that lights up on hover */
+.card-glow {
+  position: relative;
+  isolation: isolate;
+}
+.card-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.55), rgba(56, 189, 248, 0.15) 40%, transparent 60%, rgba(167, 139, 250, 0.45));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.card-glow:hover::before {
+  opacity: 1;
+}

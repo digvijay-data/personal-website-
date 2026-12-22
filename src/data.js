@@ -23,6 +23,7 @@ const GH = "https://github.com/digvijay-data/";
 
 export const CATEGORIES = [
   { id: "all", label: "All work" },
+  { id: "automation", label: "Business Automation" },
   { id: "food", label: "Food Tech" },
   { id: "agents", label: "Agentic AI & LLMOps" },
   { id: "nlp", label: "NLP & LLM" },
@@ -31,6 +32,121 @@ export const CATEGORIES = [
 ];
 
 export const PROJECTS = [
+  {
+    slug: "whatsapp-ai-sales-bot",
+    short: "WhatsApp Sales Bot",
+    title: "WhatsApp AI Sales Bot",
+    category: "automation",
+    tagline: "A WhatsApp bot that works like a shop’s best salesperson: takes Hinglish orders, answers FAQs, checks out with COD or UPI and scores every lead.",
+    problem:
+      "For Indian sweet shops, bakeries and clinics, WhatsApp is the storefront. The owner answers the same 20 questions all day, orders get missed at rush hour and nobody follows up on price enquiries.",
+    solution:
+      "FastAPI webhook for the WhatsApp Cloud API with Hinglish intent detection and order parsing (“aadha kilo kaju katli aur 10 samose”), BM25 FAQ answers from the shop’s own info, checkout with pincode, slot and COD / UPI link, lead scoring into Google Sheets or a CRM, and hand-off to a human for bulk orders and complaints. Streamlit owner dashboard; optional Claude answers.",
+    impact: "16 / 16 end-to-end test conversations placed the right order",
+    metrics: [
+      { value: "87.1%", label: "Intent accuracy, held-out" },
+      { value: "100%", label: "Exact cart from Hinglish orders" },
+      { value: "~5 ms", label: "p95 reply latency (no LLM)" },
+    ],
+    stack: ["FastAPI", "WhatsApp Cloud API", "BM25", "Google Sheets", "Streamlit", "Claude API"],
+    data: "Demo shop with a simulated month of 300 customers; hand-written English / Hinglish test sets.",
+    repo: GH + "whatsapp-ai-sales-bot",
+    demo: null,
+    images: ["1-01_hinglish_order", "2-05_bulk_hot_lead", "3-07_overview", "4-08_leads"],
+    featured: true,
+  },
+  {
+    slug: "automated-business-dashboard",
+    short: "BizPulse Dashboard",
+    title: "BizPulse: Automated Business Dashboard + Daily Report",
+    category: "automation",
+    tagline: "Shopify, Amazon.in and Google Ads data pulled into one warehouse every morning, a live dashboard on top, and an 8 AM report on email and WhatsApp.",
+    problem:
+      "D2C brands run on three dashboards that don’t agree. Someone exports CSVs into Excel every morning, and a broken checkout or a runaway campaign is noticed days late.",
+    solution:
+      "API extractors with retry and backoff, a PostgreSQL warehouse with SQL marts (GST-exclusive revenue, COD and RTO, ROAS), 9 data-quality checks per run, a seasonality-aware anomaly detector (median / MAD) that knows about Diwali and sales, and a Jinja2 email plus WhatsApp summary on a schedule.",
+    impact: "0 false alarms on held-out months vs 21 for the usual ±30% rule",
+    metrics: [
+      { value: "4 / 4", label: "Injected incidents caught" },
+      { value: "1.00", label: "Alert precision, held-out" },
+      { value: "1.1 L+", label: "Orders loaded in 24 s" },
+    ],
+    stack: ["PostgreSQL", "SQLAlchemy", "pandas", "APScheduler", "Streamlit", "Power BI"],
+    data: "Synthetic Indian D2C brand, 203 days, with 8 injected real-world incidents.",
+    repo: GH + "automated-business-dashboard",
+    demo: null,
+    images: ["1-01_overview", "2-06_daily_report", "3-05_alerts", "4-03_channels_products"],
+    featured: true,
+  },
+  {
+    slug: "ai-lead-gen-agent",
+    short: "LeadPilot Agent",
+    title: "LeadPilot: AI Lead Generation + Outreach Agent",
+    category: "automation",
+    tagline: "Give it one line and the agent finds local businesses, verifies emails, scores fit and writes a grounded 4-email sequence, then handles the replies.",
+    problem:
+      "Freelancers and agencies selling to clinics, salons and gyms spend hours finding leads by hand, and generic AI emails get ignored or marked as spam.",
+    solution:
+      "Google Maps (Apify) and directory sources, duplicate merging, website and review evidence, email verification and a need score. Emails may only mention facts the agent actually observed, guardrails hold the rest, sending stays inside a safe window via Gmail, and a reply classifier stops follow-ups and flags hot leads.",
+    impact: "Tier-A leads booked 1.85× more often than tier C",
+    metrics: [
+      { value: "0.994", label: "Duplicate-merge precision" },
+      { value: "100%", label: "First emails grounded in facts" },
+      { value: "85.4%", label: "Reply labels, held-out" },
+    ],
+    stack: ["Apify", "Gmail API", "Google Sheets", "Claude API", "Streamlit", "pytest"],
+    data: "Synthetic world of 583 Indian businesses on reserved .example domains, so nothing reaches a real inbox.",
+    repo: GH + "ai-lead-gen-agent",
+    demo: null,
+    images: ["1-01_agent_run", "2-03_lead_detail", "3-04_email_sequence", "4-07_results"],
+    featured: true,
+  },
+  {
+    slug: "invoice-extraction-pipeline",
+    short: "InvoiceFlow",
+    title: "InvoiceFlow: Invoice & Document Extraction Pipeline",
+    category: "automation",
+    tagline: "Turns supplier invoices, POs and KYC documents (PDFs, scans, phone photos, emails) into validated, ERP-ready data with Indian GST checks.",
+    problem:
+      "Accounts teams type hundreds of invoices a month into Tally. The costly mistakes are a GSTIN typo that loses ITC, the wrong tax type, totals that don’t add up and the same invoice paid twice.",
+    solution:
+      "Text-layer reading for digital PDFs, Tesseract OCR with deskewing for scans and photos, a rules-first extractor with a vision-LLM fallback only for exceptions, GST Rule 46 validation incl. GST 2.0 slabs, PO matching, duplicate detection, and export to Excel, Tally XML or ERP CSV. FastAPI and a Streamlit review queue.",
+    impact: "98% of clean invoices approved straight through",
+    metrics: [
+      { value: "100%", label: "Field accuracy, unseen corpus" },
+      { value: "99.4%", label: "Line items fully correct" },
+      { value: "36 / 36", label: "Injected defects caught" },
+    ],
+    stack: ["Tesseract OCR", "pdfplumber", "FastAPI", "Streamlit", "Tally XML", "Claude API"],
+    data: "Synthetic corpus of 115 documents in 4 layouts with ground truth for every field.",
+    repo: GH + "invoice-extraction-pipeline",
+    demo: null,
+    images: ["1-01_overview", "2-02_review_line_math", "3-06_po_match", "4-07_export_tally"],
+    featured: true,
+  },
+  {
+    slug: "chat-with-company-data",
+    short: "Company Data Chat",
+    title: "Chat with Your Company Data",
+    category: "automation",
+    tagline: "One assistant for documents and the database: RAG over policies and text-to-SQL over sales, with login and role-based access down to rows.",
+    problem:
+      "People get answers by pinging the one colleague who knows, or wait for an analyst to write SQL. Generic chatbots can’t see company data, or see too much of it.",
+    solution:
+      "FastAPI + Next.js app with hybrid retrieval in Qdrant, text-to-SQL on DuckDB behind a SQL guard that rewrites queries onto policy views, a policy file for document, table, column and row-level access, JWT login and an audit log. Works offline; Claude takes over in live mode with the same access rules.",
+    impact: "0 data leaks across 38 red-team questions",
+    metrics: [
+      { value: "100%", label: "Text-to-SQL, held-out (15)" },
+      { value: "37 / 37", label: "SQL attacks blocked" },
+      { value: "100%", label: "Right doc in top 3" },
+    ],
+    stack: ["FastAPI", "Next.js", "Qdrant", "DuckDB", "sqlglot", "Claude API"],
+    data: "Fictional company with hand-written dev and held-out question sets; first held-out run reported honestly.",
+    repo: GH + "chat-with-company-data",
+    demo: null,
+    images: ["1-04_text_to_sql_chart", "2-07_rag_citations", "3-06_row_level_security", "4-09_policy_matrix"],
+    featured: true,
+  },
   {
     slug: "multi-agent-analyst",
     short: "Multi-Agent Analyst",
@@ -403,6 +519,13 @@ export const PROJECTS = [
 
 export const SERVICES = [
   {
+    title: "Business automation & AI workflows",
+    blurb:
+      "WhatsApp sales bots, invoice and document extraction into Tally or your ERP, lead generation agents, morning business reports and a chat assistant over your own documents and database.",
+    proof: ["whatsapp-ai-sales-bot", "invoice-extraction-pipeline", "ai-lead-gen-agent", "automated-business-dashboard", "chat-with-company-data"],
+    icon: "bolt",
+  },
+  {
     title: "Food-industry analytics",
     blurb:
       "Shelf-life and quality prediction, adulteration screening, waste reduction and nutrition optimisation, built by someone with a Food Technology degree who speaks QA and R&D.",
@@ -493,7 +616,7 @@ export const SKILLS = [
   {
     category: "Languages & Data",
     icon: "database",
-    items: ["Python", "SQL", "PostgreSQL", "SQLite", "MySQL", "SQLAlchemy", "pandas", "NumPy"],
+    items: ["Python", "SQL", "PostgreSQL", "DuckDB", "SQLite", "MySQL", "SQLAlchemy", "pandas", "NumPy"],
   },
   {
     category: "Machine Learning",
@@ -532,6 +655,11 @@ export const SKILLS = [
     ],
   },
   {
+    category: "Automation & Integrations",
+    icon: "bolt",
+    items: ["WhatsApp Cloud API", "Tesseract OCR", "Gmail & Sheets APIs", "Shopify / Amazon SP-API", "APScheduler", "Apify", "Tally XML"],
+  },
+  {
     category: "Optimisation & Vision",
     icon: "target",
     items: ["SciPy MILP / LP", "Newsvendor model", "OpenCV", "scikit-image"],
@@ -539,7 +667,7 @@ export const SKILLS = [
   {
     category: "Apps, APIs & Visuals",
     icon: "chart",
-    items: ["Streamlit", "Flask", "FastAPI", "React (basics)", "Plotly", "Altair", "Matplotlib", "Power BI", "Excel"],
+    items: ["Streamlit", "FastAPI", "Flask", "Next.js", "React", "Plotly", "Altair", "Power BI", "Excel"],
   },
   {
     category: "Engineering habits",

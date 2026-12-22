@@ -1,6 +1,6 @@
 # Digvijay Singh Chauhan — Portfolio
 
-Freelance data science portfolio: 14 end-to-end projects (food-tech ML, NLP & LLM apps, fraud and churn models, dashboards), each with screenshots, key metrics and links. Built with React, Vite, Tailwind CSS, Framer Motion and lucide-react.
+Freelance data science portfolio: 21 end-to-end projects (business automation, food-tech ML, NLP & LLM apps, fraud and churn models, dashboards), each with screenshots, key metrics and links. Built with React, Vite, Three.js (react-three-fiber), Tailwind CSS, Framer Motion and lucide-react.
 
 ![Portfolio hero](public/og.png)
 
