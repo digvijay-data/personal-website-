@@ -28,6 +28,7 @@ import {
   CheckCircle2,
   Info,
   Zap,
+  ShieldCheck,
 } from "lucide-react";
 import { PROFILE, PROJECTS, CATEGORIES, SERVICES, PROCESS, TIMELINE, SKILLS } from "./data.js";
 
@@ -37,6 +38,7 @@ import { PROFILE, PROJECTS, CATEGORIES, SERVICES, PROCESS, TIMELINE, SKILLS } fr
 
 const ICONS = {
   bolt: Zap,
+  shield: ShieldCheck,
   leaf: Leaf,
   sparkles: Sparkles,
   brain: BrainCircuit,
@@ -932,7 +934,7 @@ function Services({ onOpen }) {
           {SERVICES.map((s, i) => {
             const Icon = ICONS[s.icon];
             return (
-              <Reveal key={s.title} delay={(i % 2) * 0.08} className={`h-full ${i === 0 ? "md:col-span-2" : ""}`}>
+              <Reveal key={s.title} delay={(i % 2) * 0.08} className={`h-full ${i < 2 ? "md:col-span-2" : ""}`}>
                 <Tilt max={4}>
                 <div className={`card-glow flex h-full flex-col rounded-2xl border bg-panel p-6 ${i === 0 ? "border-cyan-300/20 bg-gradient-to-br from-cyan-500/[0.07] to-emerald-500/[0.04]" : "border-white/[0.07]"}`}>
                   <div className="flex items-center gap-3">
@@ -1094,7 +1096,7 @@ function Experience() {
 /*  Skills                                                              */
 /* ------------------------------------------------------------------ */
 
-const SPHERE_TAGS = ["Python", "SQL", "PostgreSQL", "DuckDB", "pandas", "scikit-learn", "XGBoost", "CatBoost", "SHAP", "OpenCV", "SciPy", "LangGraph", "LangChain", "RAG", "FAISS", "Qdrant", "BM25", "Claude API", "Llama 3.3", "FastAPI", "Flask", "Next.js", "React", "Streamlit", "Plotly", "Power BI", "Tesseract", "WhatsApp API", "Docker", "pytest", "GitHub Actions", "OpenTelemetry"];
+const SPHERE_TAGS = ["Python", "SQL", "PostgreSQL", "DuckDB", "pandas", "scikit-learn", "XGBoost", "CatBoost", "SHAP", "OpenCV", "SciPy", "LangGraph", "LangChain", "RAG", "FAISS", "Qdrant", "BM25", "Claude API", "Llama 3.3", "FastAPI", "Flask", "Next.js", "React", "Streamlit", "Plotly", "Power BI", "Tesseract", "WhatsApp API", "Playwright", "MCP", "Twilio", "Docker", "pytest", "GitHub Actions", "OpenTelemetry"];
 
 function Skills() {
   return (

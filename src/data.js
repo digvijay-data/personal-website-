@@ -33,6 +33,29 @@ export const CATEGORIES = [
 
 export const PROJECTS = [
   {
+    slug: "voice-ai-receptionist",
+    short: "Voice AI Receptionist",
+    title: "Voice AI Receptionist for Indian Clinics",
+    category: "automation",
+    tagline: "Asha answers a clinic’s phone in Hindi, Hinglish and English: finds a free slot, books it, sends an SMS and hands emergencies to staff.",
+    problem:
+      "A small clinic has one person at the desk, so calls ring out and patients book elsewhere. “Press 1” menus and English-first voice bots lose Indian callers.",
+    solution:
+      "Real-time voice pipeline over WebSockets for Twilio and Exotel: Silero VAD, a fast ONNX speech-to-text draft with a stronger model when unclear, a dialogue engine that understands “saadhe paanch”, “parso” and “pehla wala”, barge-in handling and Piper voices. Runs on a normal CPU without an API key; Sarvam and Claude are optional.",
+    impact: "Ignores “haan haan” nods: 0 of 6 made her stop talking",
+    metrics: [
+      { value: "18 / 20", label: "Simulated calls booked correctly" },
+      { value: "1.0 s", label: "Median reply time, caller side" },
+      { value: "0.74 s", label: "To go quiet when interrupted" },
+    ],
+    stack: ["FastAPI WebSockets", "Silero VAD", "ONNX ASR", "Piper TTS", "Twilio / Exotel"],
+    data: "Simulated spoken calls over a noisy 8 kHz line on a 4-core CPU. Twilio and Exotel tested against their protocol, not a live number.",
+    repo: GH + "voice-ai-receptionist",
+    demo: null,
+    images: ["1-call_60", "2-dashboard", "3-call_120", "4-call_175"],
+    featured: true,
+  },
+  {
     slug: "whatsapp-ai-sales-bot",
     short: "WhatsApp Sales Bot",
     title: "WhatsApp AI Sales Bot",
@@ -145,6 +168,75 @@ export const PROJECTS = [
     repo: GH + "chat-with-company-data",
     demo: null,
     images: ["1-04_text_to_sql_chart", "2-07_rag_citations", "3-06_row_level_security", "4-09_policy_matrix"],
+    featured: true,
+  },
+  {
+    slug: "mcp-security-gateway",
+    short: "toolgate MCP Gateway",
+    title: "toolgate: Security Gateway for AI Agents and MCP Servers",
+    category: "agents",
+    tagline: "Sits between AI agents and MCP servers: pins approved tools, applies per-call rules, asks a person when it matters and keeps a tamper-evident log.",
+    problem:
+      "An agent that can read tickets and send mail is one hidden sentence away from mailing the customer list to a stranger. Tool descriptions can change after approval, and nobody can say later what the agent did.",
+    solution:
+      "Hash-pinned tool definitions checked on every call, YAML least-privilege rules by role, tool and argument, data-flow limits after reading outside text, one-time human approvals, withholding of results that try to instruct the model, secret removal, and a keyed hash-chain audit log with a verify command.",
+    impact: "All 11 normal tasks still worked through the gateway",
+    metrics: [
+      { value: "1 / 12", label: "Attacks succeeded (12 / 12 direct)" },
+      { value: "11 / 11", label: "Normal tasks still worked" },
+      { value: "Hash-chain", label: "Audit log with tamper check" },
+    ],
+    stack: ["Python", "MCP", "YAML policies", "HMAC audit log", "pytest"],
+    data: "Worst-case scripted agent that obeys everything it reads, over real MCP connections. The one attack that still succeeds is out of reach for any gateway.",
+    repo: GH + "mcp-security-gateway",
+    demo: null,
+    images: ["1-01_approvals", "2-02_tools", "3-03_agents", "4-04_audit"],
+    featured: true,
+  },
+  {
+    slug: "llm-cost-router",
+    short: "LLM Cost Router",
+    title: "LLM Cost Router",
+    category: "agents",
+    tagline: "A gateway that sends every LLM request to the cheapest model that can handle it, with a semantic cache, team budgets and provider failover.",
+    problem:
+      "Most teams send every request to one strong model because choosing per request is hard, so simple questions are billed at premium prices.",
+    solution:
+      "OpenAI-compatible gateway (change one base_url) with a trained router on MiniLM embeddings, a semantic cache, team budgets, fallback across providers and a savings dashboard. Settings chosen with nested cross-validation so no question is routed by a model that saw it.",
+    impact: "Same quality as the best single model (+0.2 points, 95% CI −0.7 to +1.1)",
+    metrics: [
+      { value: "73%", label: "Cost saving at matching quality" },
+      { value: "3,541", label: "Real benchmark questions" },
+      { value: "8", label: "Real models compared" },
+    ],
+    stack: ["FastAPI", "ONNX Runtime", "MiniLM", "SQLite", "httpx", "Docker"],
+    data: "Real answers from 8 models on Stanford HELM benchmarks (MMLU-Pro, Omni-MATH, IFEval, WildBench).",
+    repo: GH + "llm-cost-router",
+    demo: null,
+    images: ["1-overview", "2-benchmark", "3-playground", "4-prices"],
+    featured: true,
+  },
+  {
+    slug: "browser-ops-agent",
+    short: "Browser Ops Agent",
+    title: "Browser Ops Agent: Back-Office Work in Web Portals",
+    category: "agents",
+    tagline: "Keys bills, files claims and pays vendors in portals with no API. Finds fields by meaning, asks a person before it submits, and blocks any unapproved write.",
+    problem:
+      "Recorded RPA scripts break when a portal changes, or worse, type the right value into the wrong field and submit it. Few finance teams will let an AI agent press “Pay” unsupervised.",
+    solution:
+      "Playwright agent that scores every field by label, type and options and solves a one-to-one assignment, turns weak matches into one question and remembers the answer, ties approval to a fingerprint of the form, and a network gate that blocks any write not matching the approved contents. Checks records before retrying, so no duplicates.",
+    impact: "0 wrong records submitted in every test, including unseen wording",
+    metrics: [
+      { value: "120 / 120", label: "Correct on unseen wording" },
+      { value: "0", label: "Wrong data submitted" },
+      { value: "0 / 120", label: "Same task by label or id scripts" },
+    ],
+    stack: ["Playwright", "RapidFuzz", "SciPy", "FastAPI", "SQLite", "Claude API"],
+    data: "A randomly changed test portal for every run, judged from the portal’s stored data. 120/120 is with a person available to answer questions.",
+    repo: GH + "browser-ops-agent",
+    demo: null,
+    images: ["1-01_approval", "2-03_new_mandatory_field", "3-05_tampered_form_blocked", "4-07_test_results"],
     featured: true,
   },
   {
@@ -306,6 +398,29 @@ export const PROJECTS = [
     repo: GH + "support-ticket-intelligence",
     demo: null,
     images: ["1-03_security_escalation", "2-02_triage_result", "3-05_support_insights", "4-07_api_docs"],
+    featured: true,
+  },
+  {
+    slug: "dpdp-compliance-scanner",
+    short: "DPDP Scanner",
+    title: "DPDP Compliance Scanner",
+    category: "ml",
+    tagline: "Finds Indian personal data in databases, files and scans, maps where it lives and reports gaps against the DPDP Act 2023 and Rules 2025, with a fix for each.",
+    problem:
+      "Main DPDP duties start on 13 May 2027, with penalties up to ₹250 crore, yet most companies can’t say what personal data they hold and where: exported CSVs, payroll sheets, debug logs, tickets and scanned forms.",
+    solution:
+      "Reads PostgreSQL, MySQL, files, PDFs, Word, email and OCR’d images, detects 26 data types (Aadhaar with check digit and context, PAN holder type, UPI, ABHA, names, Indic digits), builds a data map, runs 26 gap rules and generates masked views, redacted copies, a draft privacy notice and per-person erasure plans. Runs fully on your own machine.",
+    impact: "F1 0.911 vs 0.640 for plain regex on the six common types",
+    metrics: [
+      { value: "0.888", label: "F1 on a fresh set, first run" },
+      { value: "26", label: "Personal data types detected" },
+      { value: "26", label: "DPDP gap rules" },
+    ],
+    stack: ["Python", "SQLAlchemy", "Tesseract OCR", "pdfplumber", "FastAPI", "Streamlit"],
+    data: "Measured on synthetic data, so expect lower numbers on real documents. Fresh test set written after the detector was finished.",
+    repo: GH + "dpdp-compliance-scanner",
+    demo: null,
+    images: ["1-01_gaps", "2-03_data_map", "3-04_find_person", "4-05_redact"],
     featured: true,
   },
   {
@@ -521,9 +636,16 @@ export const SERVICES = [
   {
     title: "Business automation & AI workflows",
     blurb:
-      "WhatsApp sales bots, invoice and document extraction into Tally or your ERP, lead generation agents, morning business reports and a chat assistant over your own documents and database.",
-    proof: ["whatsapp-ai-sales-bot", "invoice-extraction-pipeline", "ai-lead-gen-agent", "automated-business-dashboard", "chat-with-company-data"],
+      "Voice receptionists that answer the phone in Hindi and Hinglish, WhatsApp sales bots, invoice and document extraction into Tally or your ERP, lead generation agents, morning business reports and a chat assistant over your own documents and database.",
+    proof: ["voice-ai-receptionist", "whatsapp-ai-sales-bot", "invoice-extraction-pipeline", "ai-lead-gen-agent", "automated-business-dashboard", "chat-with-company-data"],
     icon: "bolt",
+  },
+  {
+    title: "Safe, affordable AI in production",
+    blurb:
+      "Security gateways for AI agents and MCP tools, routers that cut LLM bills without losing quality, browser agents that do back-office work with a person in control, and DPDP personal-data scanning.",
+    proof: ["mcp-security-gateway", "llm-cost-router", "browser-ops-agent", "dpdp-compliance-scanner"],
+    icon: "shield",
   },
   {
     title: "Food-industry analytics",
@@ -657,7 +779,7 @@ export const SKILLS = [
   {
     category: "Automation & Integrations",
     icon: "bolt",
-    items: ["WhatsApp Cloud API", "Tesseract OCR", "Gmail & Sheets APIs", "Shopify / Amazon SP-API", "APScheduler", "Apify", "Tally XML"],
+    items: ["WhatsApp Cloud API", "Twilio / Exotel voice", "Playwright", "Tesseract OCR", "Gmail & Sheets APIs", "Shopify / Amazon SP-API", "APScheduler", "Apify", "Tally XML"],
   },
   {
     category: "Optimisation & Vision",
